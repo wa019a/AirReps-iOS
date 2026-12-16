@@ -42,27 +42,12 @@ struct EqEditorScreen: View {
 
             Section("Presets") {
                 ForEach(initial.presets) { preset in
-                    Button {
-                        gains = preset.gains
-                        Task { await backend.setEqBands(preset.gains) }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 12, weight: .bold))
-                                .frame(width: 16)
-                                .opacity(matches(preset.gains) ? 1 : 0)
-                            Text(preset.name)
-                                .font(.system(size: 16, weight: matches(preset.gains) ? .semibold : .regular))
-                                .foregroundStyle(.white)
-                            Spacer()
-                            Text(preset.description)
-                                .font(.system(size: 11))
-                                .foregroundStyle(AppColor.secondaryText)
-                                .lineLimit(1)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    PresetRow(preset: preset,
+                              selected: matches(preset.gains),
+                              onSelect: {
+                                  gains = preset.gains
+                                  Task { await backend.setEqBands(preset.gains) }
+                              })
                 }
             }
 
@@ -177,6 +162,34 @@ struct EqEditorScreen: View {
     private func matches(_ presetGains: [Double]) -> Bool {
         guard presetGains.count == gains.count else { return false }
         return zip(presetGains, gains).allSatisfy { abs($0 - $1) < 0.05 }
+    }
+}
+
+/// One curated-preset row: checkmark, name, short description.
+private struct PresetRow: View {
+    let preset: NativeSnapshot.NativeEqEditor.Preset
+    let selected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .frame(width: 16)
+                    .opacity(selected ? 1 : 0)
+                Text(preset.name)
+                    .font(.system(size: 16, weight: selected ? .semibold : .regular))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text(preset.description)
+                    .font(.system(size: 11))
+                    .foregroundStyle(AppColor.secondaryText)
+                    .lineLimit(1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
