@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 ios/AirRepsStudio/studio/
 ios/*.xcodeproj/
+ios/AirRepsStudio/webble-polyfill.js

@@ -33,6 +33,7 @@ jobs:
           npm run build
           rm -rf ios/AirRepsStudio/studio
           cp -R dist ios/AirRepsStudio/studio
+          cp src/native/webble-polyfill.js ios/AirRepsStudio/webble-polyfill.js
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
