@@ -1,0 +1,25 @@
+name: AirRepsStudio
+options:
+  bundleIdPrefix: com.airreps
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  AirRepsStudio:
+    type: application
+    platform: iOS
+    sources:
+      - path: AirRepsStudio
+    resources:
+      - path: AirRepsStudio/studio
+        buildPhase: resources
+    info:
+      path: AirRepsStudio/Info.plist
+      properties:
+        CFBundleDisplayName: AirReps Studio
+        NSBluetoothAlwaysUsageDescription: AirReps Studio talks to your earbuds over Bluetooth LE.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.airreps.studio
+        GENERATE_INFOPLIST_FILE: NO

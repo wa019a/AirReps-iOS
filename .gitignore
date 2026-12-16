@@ -6,3 +6,5 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+ios/AirRepsStudio/studio/
+ios/*.xcodeproj/

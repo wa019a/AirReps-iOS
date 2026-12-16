@@ -1,0 +1,48 @@
+name: iOS prototype build
+
+on:
+  push:
+    branches: [ios-shell-prototype]
+    paths: ["ios/**", "src/**", "public/**", "index.html", "package*.json", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "src/**", "public/**", "index.html", "package*.json", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iOS app (simulator)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build Studio web assets
+        run: |
+          npm ci
+          npm run build
+          rm -rf ios/AirRepsStudio/studio
+          cp -R dist ios/AirRepsStudio/studio
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project AirRepsStudio.xcodeproj \
+            -scheme AirRepsStudio \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
