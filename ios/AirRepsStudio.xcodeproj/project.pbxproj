@@ -1,0 +1,311 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		515C941B3D610E2B80EEA152 /* studio in Resources */ = {isa = PBXBuildFile; fileRef = A6A052AC9E316054FFB78308 /* studio */; };
+		69F9B2B21F4E49B3F1B82AFB /* BleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBA28F09434AD408A7D4C74 /* BleBridge.swift */; };
+		9C30622E86CF0280978379C3 /* AirRepsStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */; };
+		D2BF5519EFAC7CE08FF2CBCA /* webble-polyfill.js in Resources */ = {isa = PBXBuildFile; fileRef = 868D80157E3DAD03142A1AA9 /* webble-polyfill.js */; };
+		DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2EBA28F09434AD408A7D4C74 /* BleBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleBridge.swift; sourceTree = "<group>"; };
+		868D80157E3DAD03142A1AA9 /* webble-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "webble-polyfill.js"; sourceTree = "<group>"; };
+		A6A052AC9E316054FFB78308 /* studio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = studio; path = AirRepsStudio/studio; sourceTree = SOURCE_ROOT; };
+		BCBABCC9CC7F06DFEC8F226B /* AirRepsStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AirRepsStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE2862310BEDD9577CF56001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirRepsStudioApp.swift; sourceTree = "<group>"; };
+		E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioWebView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		70526C62872842262115D38D = {
+			isa = PBXGroup;
+			children = (
+				A6A052AC9E316054FFB78308 /* studio */,
+				C8B44F532BE3BBC716ACD087 /* AirRepsStudio */,
+				CBF4A4E33F6DAE61AC44148F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C8B44F532BE3BBC716ACD087 /* AirRepsStudio */ = {
+			isa = PBXGroup;
+			children = (
+				BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */,
+				2EBA28F09434AD408A7D4C74 /* BleBridge.swift */,
+				BE2862310BEDD9577CF56001 /* Info.plist */,
+				E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */,
+				868D80157E3DAD03142A1AA9 /* webble-polyfill.js */,
+			);
+			path = AirRepsStudio;
+			sourceTree = "<group>";
+		};
+		CBF4A4E33F6DAE61AC44148F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BCBABCC9CC7F06DFEC8F226B /* AirRepsStudio.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6D671613505204829D83EA4C /* AirRepsStudio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2BD60A82FA4BC8BD0DB1C67C /* Build configuration list for PBXNativeTarget "AirRepsStudio" */;
+			buildPhases = (
+				D317A8B081E8D9521F90347B /* Sources */,
+				4E49B192E4D6F452CF8BA23E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AirRepsStudio;
+			packageProductDependencies = (
+			);
+			productName = AirRepsStudio;
+			productReference = BCBABCC9CC7F06DFEC8F226B /* AirRepsStudio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F9C22679FE92B9B556C757E1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 51C5EC6F8988650DB37A12A8 /* Build configuration list for PBXProject "AirRepsStudio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 70526C62872842262115D38D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CBF4A4E33F6DAE61AC44148F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6D671613505204829D83EA4C /* AirRepsStudio */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4E49B192E4D6F452CF8BA23E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				515C941B3D610E2B80EEA152 /* studio in Resources */,
+				D2BF5519EFAC7CE08FF2CBCA /* webble-polyfill.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D317A8B081E8D9521F90347B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9C30622E86CF0280978379C3 /* AirRepsStudioApp.swift in Sources */,
+				69F9B2B21F4E49B3F1B82AFB /* BleBridge.swift in Sources */,
+				DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		87A544DFE911D133F60D7D9E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		87D3734755F32EAF8EE658B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D4F73EB2EBA942AD84FFE110 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AirRepsStudio/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.airreps.studio;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F611D75D2A6765D6BE5BC700 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AirRepsStudio/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.airreps.studio;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2BD60A82FA4BC8BD0DB1C67C /* Build configuration list for PBXNativeTarget "AirRepsStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F611D75D2A6765D6BE5BC700 /* Debug */,
+				D4F73EB2EBA942AD84FFE110 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		51C5EC6F8988650DB37A12A8 /* Build configuration list for PBXProject "AirRepsStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				87D3734755F32EAF8EE658B1 /* Debug */,
+				87A544DFE911D133F60D7D9E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F9C22679FE92B9B556C757E1 /* Project object */;
+}
