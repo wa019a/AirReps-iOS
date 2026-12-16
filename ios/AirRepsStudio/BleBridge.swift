@@ -124,7 +124,8 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         central.stopScan()
 
         let matches = job.found.filter { _, info in
-            job.acceptAll || job.filters.contains { matchesFilter($0, name: info.name, services: info.services) }
+            !info.name.isEmpty &&
+            (job.acceptAll || job.filters.contains { matchesFilter($0, name: info.name, services: info.services) })
         }
         guard !matches.isEmpty else {
             return reject(job.id, "No matching Bluetooth devices were found.", name: "NotFoundError")
@@ -146,7 +147,7 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
     private func presentPicker(job: ScanJob, devices: [(UUID, String, Int)]) {
         let alert = UIAlertController(title: "Choose a device", message: nil, preferredStyle: .actionSheet)
         for (uuid, name, rssi) in devices {
-            let title = (name.isEmpty ? "Unnamed device" : name) + "  (\(rssi) dBm)"
+            let title = name + "  (\(rssi) dBm)"
             alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
                 guard let self else { return }
                 self.wantedServices[uuid, default: []].formUnion(job.optional)
