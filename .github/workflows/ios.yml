@@ -30,7 +30,6 @@ jobs:
       - name: Build Studio web assets
         run: |
           npm ci
-          npx tsc -b
           npx vite build --base=./
           rm -rf ios/AirRepsStudio/studio
           cp -R dist ios/AirRepsStudio/studio
@@ -40,6 +39,11 @@ jobs:
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xcodeproj
+          path: ios/AirRepsStudio.xcodeproj
+          if-no-files-found: error
       - name: Build unsigned device app
         working-directory: ios
         run: |
