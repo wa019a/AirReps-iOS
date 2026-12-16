@@ -10,8 +10,14 @@
 		515C941B3D610E2B80EEA152 /* studio in Resources */ = {isa = PBXBuildFile; fileRef = A6A052AC9E316054FFB78308 /* studio */; };
 		69F9B2B21F4E49B3F1B82AFB /* BleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBA28F09434AD408A7D4C74 /* BleBridge.swift */; };
 		9C30622E86CF0280978379C3 /* AirRepsStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */; };
+		A9B8C7D6E5F4A3B2C1D0E9F8 /* LabTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C7D6E5F4A3B2C1D0E9F8A7 /* LabTools.swift */; };
+		C0D1E2F3A4B5C6D7E8F9A0B1 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C6D7E8F9A0B1C2 /* Settings.swift */; };
+		F1A2B3C4D5E6F7089A1B2C3D /* EqEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B3C4D5E6F7A90B2C3D4E5F /* EqEditor.swift */; };
+		A31B4C70D2E84F19A5C36E01 /* NativeUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D92E5841AF63B2E08D54F7 /* NativeUI.swift */; };
+		B4E20F96C5A7318D97B04D2E /* Aura.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F04C7A9E2B5163AC71E8B4 /* Aura.swift */; };
 		D2BF5519EFAC7CE08FF2CBCA /* webble-polyfill.js in Resources */ = {isa = PBXBuildFile; fileRef = 868D80157E3DAD03142A1AA9 /* webble-polyfill.js */; };
 		DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */; };
+		E5A63D1F7C9B4280BF2D90AA /* StudioBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,7 +27,13 @@
 		BCBABCC9CC7F06DFEC8F226B /* AirRepsStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AirRepsStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE2862310BEDD9577CF56001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirRepsStudioApp.swift; sourceTree = "<group>"; };
+		C7D92E5841AF63B2E08D54F7 /* NativeUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeUI.swift; sourceTree = "<group>"; };
+		B8C7D6E5F4A3B2C1D0E9F8A7 /* LabTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabTools.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C6D7E8F9A0B1C2 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		E2B3C4D5E6F7A90B2C3D4E5F /* EqEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EqEditor.swift; sourceTree = "<group>"; };
+		D8F04C7A9E2B5163AC71E8B4 /* Aura.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aura.swift; sourceTree = "<group>"; };
 		E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioWebView.swift; sourceTree = "<group>"; };
+		FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioBackend.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -39,7 +51,13 @@
 			children = (
 				BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */,
 				2EBA28F09434AD408A7D4C74 /* BleBridge.swift */,
+				D8F04C7A9E2B5163AC71E8B4 /* Aura.swift */,
+				E2B3C4D5E6F7A90B2C3D4E5F /* EqEditor.swift */,
+				B8C7D6E5F4A3B2C1D0E9F8A7 /* LabTools.swift */,
+				D1E2F3A4B5C6D7E8F9A0B1C2 /* Settings.swift */,
 				BE2862310BEDD9577CF56001 /* Info.plist */,
+				C7D92E5841AF63B2E08D54F7 /* NativeUI.swift */,
+				FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */,
 				E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */,
 				868D80157E3DAD03142A1AA9 /* webble-polyfill.js */,
 			);
@@ -124,6 +142,12 @@
 			files = (
 				9C30622E86CF0280978379C3 /* AirRepsStudioApp.swift in Sources */,
 				69F9B2B21F4E49B3F1B82AFB /* BleBridge.swift in Sources */,
+				B4E20F96C5A7318D97B04D2E /* Aura.swift in Sources */,
+				F1A2B3C4D5E6F7089A1B2C3D /* EqEditor.swift in Sources */,
+				A9B8C7D6E5F4A3B2C1D0E9F8 /* LabTools.swift in Sources */,
+				C0D1E2F3A4B5C6D7E8F9A0B1 /* Settings.swift in Sources */,
+				E5A63D1F7C9B4280BF2D90AA /* StudioBackend.swift in Sources */,
+				A31B4C70D2E84F19A5C36E01 /* NativeUI.swift in Sources */,
 				DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

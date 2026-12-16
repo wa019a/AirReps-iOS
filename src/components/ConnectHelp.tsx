@@ -13,7 +13,6 @@ import type { BleScanMode } from "../lib/transport";
 import {
   BRAVE_WEB_BLUETOOTH_FLAG,
   IOS_CONNECT_PREP,
-  connectFailureReportText,
   connectGuidance,
   shouldShowBraveBluetoothNotice,
   type ConnectAction,
@@ -22,7 +21,6 @@ import { useSession, type ConnectFailure } from "../session";
 import { useI18n, type MessageKey } from "../i18n";
 import { cx } from "../util";
 import { Button } from "./ui";
-import { ReportThisButton } from "../report/ReportDialog";
 import { IosConnectChecklist } from "./IosConnectChecklist";
 
 /** A selectable monospace value with a copy button (Bridge command, Brave flag address). */
@@ -321,20 +319,6 @@ export function ConnectFailureView({
             </div>
           </div>
         )}
-
-        {/*
-          The single place a connect failure offers "Report a problem": every failed
-          connect, on every platform and transport, renders through this component. The
-          report carries what was attempted and how Studio classified it, so the
-          maintainers can see which guidance the user was shown.
-        */}
-        <ReportThisButton
-          className="mt-3"
-          variant={isError ? "button" : "link"}
-          source={isError ? "connect-error" : "connect-hint"}
-          category="connect"
-          message={connectFailureReportText(connectFailure)}
-        />
       </div>
     </div>
   );

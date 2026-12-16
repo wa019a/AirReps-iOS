@@ -18,13 +18,11 @@ import {
   IDENTITY_RECORDS,
   IdentityCheckStoppedError,
   runIphoneIdentityCheck,
-  summarizeIdentityResult,
   type BudIdentity,
   type IdentityRecordId,
   type IdentityRecordResult,
   type IphoneIdentityResult,
 } from "../lib/iphoneIdentity";
-import { ReportThisButton } from "../report/ReportDialog";
 import { asYfy, useSession, type YfySession } from "../session";
 import { cx, hex16 } from "../util";
 import { Button, Card, type IconType } from "./ui";
@@ -142,15 +140,6 @@ function Verdict({ result }: { result: IphoneIdentityResult }) {
     if (bud.mode === 0) findings.push(t("identity.check.budModeOff", { bud: label }));
   }
 
-  const report = (variant: "button" | "link") => (
-    <ReportThisButton
-      source="identity-check"
-      category="other"
-      message={summarizeIdentityResult(result)}
-      variant={variant}
-    />
-  );
-
   if (result.verdict === "ok") {
     return partnerChecked ? (
       <div className="notice notice-ok">
@@ -158,10 +147,6 @@ function Verdict({ result }: { result: IphoneIdentityResult }) {
         <div>
           <div className="font-medium">{t("identity.check.okTitle")}</div>
           <div className="mt-0.5 opacity-85">{t("identity.check.okBody")}</div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] opacity-85">
-            <span>{t("identity.check.okStill")}</span>
-            {report("link")}
-          </div>
         </div>
       </div>
     ) : (
@@ -187,10 +172,7 @@ function Verdict({ result }: { result: IphoneIdentityResult }) {
           {!partnerChecked && (
             <div className="mt-1.5 opacity-85">{t("identity.check.partnerNotChecked")}</div>
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] opacity-85">
-            <span>{t("identity.check.inconclusiveStill")}</span>
-            {report("link")}
-          </div>
+          <div className="mt-2 opacity-85">{t("identity.check.inconclusiveStill")}</div>
         </div>
       </div>
     );
@@ -216,7 +198,6 @@ function Verdict({ result }: { result: IphoneIdentityResult }) {
           <div className="mt-1.5 opacity-85">{t("identity.check.partnerNotChecked")}</div>
         )}
         <div className="mt-2 opacity-85">{t("identity.check.noRepair")}</div>
-        <div className="mt-3">{report("button")}</div>
       </div>
     </div>
   );

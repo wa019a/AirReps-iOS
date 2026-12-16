@@ -21,7 +21,6 @@ import {
 } from "./Earbuds";
 import { CHIP_THEME, ChipBadge, ChipLogo } from "./Chipset";
 import { cx } from "../util";
-import { ReportThisButton } from "../report/ReportDialog";
 import { useI18n, type MessageKey } from "../i18n";
 import { PHONE_QUERY, useMediaQuery } from "../useMediaQuery";
 
@@ -374,18 +373,8 @@ export function DeviceHero() {
                     : "hero.huilianUnknownNote",
                 )}
               </p>
-              <ReportThisButton
-                variant="link"
-                className="mt-1.5"
-                source={view.chipset === "hr" ? "hr-unknown-model" : "huilian-unknown-model"}
-                category="connect"
-                message={
-                  view.chipset === "hr"
-                    ? `Unrecognised HR board profile: "${view.unrecognizedModelCode}"`
-                    : `Unrecognised Huilian product mode: "${view.unrecognizedModelCode}"`
-                }
-              />
             </div>
+
           )}
           <div className="scroll-row col-span-2 flex gap-1.5 sm:flex-wrap sm:col-span-1 sm:col-start-2 sm:mt-3 sm:self-start">
             <span className="chip">

@@ -147,7 +147,6 @@ describe.each(["en", "zh"] as const)("iPhone identity card in %s", (locale) => {
     expect(html).toContain(`${m["identity.check.rec.build"]} (0xFB19)`);
     expect(has(html, "identity.check.missingBody")).toBe(true);
     expect(has(html, "identity.check.noRepair")).toBe(true);
-    expect(has(html, "report.reportThis")).toBe(true);
     expect(hasCell(html, "identity.check.cellMissing")).toBe(true);
     expect(has(html, "identity.check.okTitle")).toBe(false);
   });

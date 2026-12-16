@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "./util";
-import { REPORT_EN, REPORT_ZH } from "./report/strings";
 
 export type Locale = "en" | "zh";
 
@@ -1728,9 +1727,6 @@ const EN = {
   "backup.restoreReportLine":
     "Restored {restored} · Unchanged {unchanged} · Skipped {skipped}",
   "backup.fileTooLarge": "Backup file is too large (max 256 KB).",
-
-  // Report a problem (strings live in ./report/strings.ts)
-  ...REPORT_EN,
 } as const;
 
 export type MessageKey = keyof typeof EN;
@@ -3368,7 +3364,6 @@ const ZH: Record<MessageKey, string> = {
     "已恢复 {restored} · 无需改动 {unchanged} · 已跳过 {skipped}",
   "backup.fileTooLarge": "备份文件过大（JSON 备份上限为 256 KB）。",
 
-  ...REPORT_ZH,
 };
 
 export const MESSAGES: Record<Locale, Record<MessageKey, string>> = {

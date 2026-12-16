@@ -1,0 +1,1404 @@
+import SwiftUI
+
+// MARK: - Theme
+// Mirrors FlyEQ's AirPods-settings look: black canvas, dark capsule groups,
+// white primary text and thin battery rings.
+
+enum AppColor {
+    static let accent = Color(red: 0.20, green: 0.45, blue: 0.95)
+    static let good = Color(red: 0.16, green: 0.66, blue: 0.42)
+    static let warn = Color(red: 0.93, green: 0.62, blue: 0.13)
+    static let low = Color(red: 0.88, green: 0.27, blue: 0.24)
+
+    static let card = Color(white: 0.115)
+    static let capsule = Color(white: 0.17)
+    static let secondaryText = Color(white: 0.62)
+    static let headingText = Color(white: 0.57)
+
+    static func battery(_ percent: Int) -> Color {
+        percent <= 15 ? low : percent <= 30 ? warn : good
+    }
+}
+
+// MARK: - Root
+
+struct NativeRootView: View {
+    @StateObject private var backend = StudioBackend()
+    @StateObject private var language = LanguageStore()
+    @State private var modelsOpen = false
+
+    var body: some View {
+        TabView {
+            StudioScreen(modelsOpen: $modelsOpen)
+                .tabItem { Label(language.t("Studio"), systemImage: "waveform.path.ecg") }
+            IdentityScreen()
+                .tabItem { Label(language.t("Identity"), systemImage: "fingerprint") }
+            LabScreen()
+                .tabItem { Label(language.t("Lab"), systemImage: "flask") }
+        }
+        .environmentObject(backend)
+        .environmentObject(language)
+        .sheet(isPresented: $modelsOpen) {
+            ModelsSheet(currentModel: backend.snapshot?.modelName)
+        }
+        .overlay(alignment: .bottom) { ToastOverlay().padding(.bottom, 54) }
+        .preferredColorScheme(.dark)
+        .tint(AppColor.accent)
+    }
+}
+
+// MARK: - Studio tab
+
+private struct StudioScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+    @Binding var modelsOpen: Bool
+
+    var body: some View {
+        Group {
+            if backend.snapshot?.connected == true, let snapshot = backend.snapshot {
+                DeviceScreen(snapshot: snapshot, modelsOpen: $modelsOpen)
+            } else if backend.isReady {
+                ConnectScreen()
+            } else {
+                LaunchScreen()
+            }
+        }
+    }
+}
+
+/// Shown until the web backend posts its first snapshot.
+private struct LaunchScreen: View {
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "earbuds")
+                .font(.system(size: 40, weight: .medium))
+                .foregroundStyle(AppColor.accent)
+                .symbolEffect(.pulse)
+            Text("Starting Studio…")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(AppColor.secondaryText)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { AuraBackground().ignoresSafeArea() }
+    }
+}
+
+// MARK: - Connect
+
+private struct ConnectScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                LanguageMenu()
+                    .padding(.trailing, 20)
+                    .padding(.top, 8)
+            }
+            Spacer()
+            AppMark()
+            VStack(spacing: 6) {
+                Text(language.t("AirReps Studio"))
+                    .font(.system(size: 28, weight: .bold))
+                Text(language.t("Tune your earbuds over Bluetooth LE: battery, noise control, EQ presets and live packet logs."))
+                    .font(.system(size: 15))
+                    .foregroundStyle(AppColor.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 36)
+            }
+            .padding(.top, 18)
+
+            if backend.snapshot?.connecting != nil {
+                StatusHeader()
+                    .padding(.top, 30)
+            }
+            Spacer()
+
+            VStack(alignment: .leading, spacing: 10) {
+                point("lock.shield", language.t("Only read and settings commands are sent — firmware and flash memory stay untouched."))
+                point("antenna.radiowaves.left.and.right", language.t("Your earbuds stay connected for audio; Studio uses an extra control channel."))
+            }
+            .padding(.horizontal, 34)
+            .padding(.bottom, 26)
+
+            VStack(spacing: 10) {
+                Button {
+                    Task { await backend.connect("filtered") }
+                } label: {
+                    Text(backend.snapshot?.connecting != nil ? language.t("Searching…") : language.t("Connect earbuds"))
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(backend.snapshot?.connecting != nil)
+
+                Button {
+                    Task { await backend.connect("all") }
+                } label: {
+                    Text(language.t("Show all devices"))
+                        .font(.system(size: 17, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                }
+                .buttonStyle(.bordered)
+                .disabled(backend.snapshot?.connecting != nil)
+            }
+            .padding(.horizontal, 24)
+
+            ErrorBanner()
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+            Spacer(minLength: 18)
+        }
+        .background { AuraBackground().ignoresSafeArea() }
+        .animation(.smooth, value: backend.snapshot?.connecting)
+    }
+
+    private func point(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 16))
+                .foregroundStyle(AppColor.accent)
+                .frame(width: 24)
+            Text(text)
+                .font(.system(size: 14))
+                .foregroundStyle(AppColor.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private struct AppMark: View {
+    var body: some View {
+        Image(systemName: "earbuds")
+            .font(.system(size: 44, weight: .medium))
+            .foregroundStyle(.white)
+            .frame(width: 96, height: 96)
+            .background(
+                LinearGradient(colors: [AppColor.accent, Color(red: 0.35, green: 0.25, blue: 0.85)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .shadow(color: AppColor.accent.opacity(0.5), radius: 24)
+    }
+}
+
+// MARK: - Device
+
+private struct DeviceScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
+    let snapshot: NativeSnapshot
+    @Binding var modelsOpen: Bool
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    StatusHeader()
+
+                    BatteryOverview(snapshot: snapshot)
+
+                    if snapshot.anc?.supported == true, let anc = snapshot.anc {
+                        NoiseControlSection(anc: anc,
+                                            pending: snapshot.pending["ancMode"] == true)
+                    }
+
+                    if let eq = snapshot.eq, !eq.presets.isEmpty {
+                        EqPresetSection(eq: eq,
+                                        pending: snapshot.pending["eqPreset"] == true)
+                    }
+
+                    if snapshot.chipset == "yfy" {
+                        FindMySection(pending: snapshot.pending["findme"] == true)
+                    }
+
+                    if hasControls || snapshot.eqEditor != nil {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionHeading("Settings")
+                            SettingsGroup {
+                                if hasControls {
+                                    NavigationLink {
+                                        ControlsScreen(snapshot: snapshot)
+                                    } label: {
+                                        SettingsNavRow(title: language.t("Controls & Gestures"),
+                                                       symbol: "hand.tap.fill",
+                                                       tint: .blue)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                if hasControls, snapshot.eqEditor != nil {
+                                    SettingsDivider()
+                                }
+                                if let editor = snapshot.eqEditor {
+                                    NavigationLink {
+                                        EqEditorScreen(editor: editor,
+                                                       pending: snapshot.pending["eqSlot"] == true)
+                                    } label: {
+                                        SettingsNavRow(title: language.t("Equalizer Studio"),
+                                                       symbol: "slider.horizontal.3",
+                                                       tint: .pink)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                if snapshot.chipset == "yfy" {
+                                    SettingsDivider()
+                                    NavigationLink {
+                                        BackupScreen(snapshot: snapshot)
+                                    } label: {
+                                        SettingsNavRow(title: language.t("Backup"),
+                                                       symbol: "externaldrive.badge.icloud",
+                                                       tint: .orange)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 18)
+                        }
+                    }
+
+                    InfoSection(snapshot: snapshot)
+
+                    ActionsSection()
+                }
+                .padding(.top, 6)
+                .padding(.bottom, 34)
+            }
+            .background(Color.black.ignoresSafeArea())
+            .scrollIndicators(.hidden)
+            .refreshable { await backend.refreshBattery() }
+            .navigationTitle(language.t("Studio"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 14) {
+                        Button {
+                            modelsOpen = true
+                        } label: {
+                            Image(systemName: "square.grid.2x2")
+                                .font(.system(size: 15, weight: .medium))
+                        }
+                        .accessibilityLabel(language.t("Compatible models"))
+                        LanguageMenu()
+                    }
+                }
+            }
+        }
+    }
+
+    private var hasControls: Bool {
+        snapshot.controls?.contains { $0.value.supported } ?? false
+    }
+}
+
+/// Earbud and case glyphs with thin battery rings, like the AirPods settings page.
+/// The buds share one ring showing the lower of the two levels (FlyEQ's approach).
+private struct BatteryOverview: View {
+    let snapshot: NativeSnapshot
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 46) {
+            VStack(spacing: 10) {
+                if snapshot.battery?.hasLR == true {
+                    HStack(spacing: 2) {
+                        Image(systemName: "earbud.left")
+                            .font(.system(size: 30, weight: .light))
+                        Image(systemName: "earbud.right")
+                            .font(.system(size: 30, weight: .light))
+                    }
+                } else {
+                    Image(systemName: "headphones")
+                        .font(.system(size: 36, weight: .light))
+                }
+                .foregroundStyle(.white)
+                .frame(height: 64)
+                BatteryRing(level: budLevel, title: "Earbuds")
+            }
+            if caseLevel != nil || snapshot.battery?.hasLR == true {
+                VStack(spacing: 10) {
+                    Image(systemName: "earbuds.case")
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(.white)
+                        .frame(height: 64)
+                    BatteryRing(level: caseLevel, title: "Case")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 26)
+    }
+
+    private var budLevel: (percent: Int, charging: Bool)? {
+        guard let battery = snapshot.battery else { return nil }
+        if battery.hasLR {
+            let levels = [battery.left, battery.right].compactMap(\.self)
+            guard let worst = levels.min() else { return nil }
+            let charging = (snapshot.batteryCharging?.left ?? false)
+                || (snapshot.batteryCharging?.right ?? false)
+            return (worst, charging)
+        }
+        guard let primary = battery.primary else { return nil }
+        return (primary, false)
+    }
+
+    private var caseLevel: (percent: Int, charging: Bool)? {
+        guard let battery = snapshot.battery, let percent = battery.case else { return nil }
+        return (percent, snapshot.batteryCharging?.`case` ?? false)
+    }
+}
+
+private struct BatteryRing: View {
+    let level: (percent: Int, charging: Bool)?
+    let title: String
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                Circle().stroke(AppColor.capsule, lineWidth: 3)
+                if let level {
+                    Circle()
+                        .trim(from: 0, to: CGFloat(min(100, max(0, level.percent))) / 100)
+                        .stroke(AppColor.battery(level.percent),
+                                style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                if level?.charging == true {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(AppColor.good)
+                        .offset(x: 16, y: -16)
+                }
+            }
+            .frame(width: 42, height: 42)
+            .animation(.smooth, value: level?.percent)
+            Text(level.map { "\($0.percent)%" } ?? "–")
+                .font(.system(size: 17))
+                .foregroundStyle(AppColor.secondaryText)
+                .contentTransition(.numericText())
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(level.map { "\($0.percent)%" } ?? "Unknown")
+    }
+}
+
+/// Noise control: the four-way icon capsule with labels underneath.
+private struct NoiseControlSection: View {
+    @EnvironmentObject private var backend: StudioBackend
+    let anc: NativeSnapshot.NativeAnc
+    let pending: Bool
+
+    private struct Mode: Identifiable {
+        let id: String
+        let symbol: String
+        let label: String
+    }
+
+    private var modes: [Mode] {
+        var all = [
+            Mode(id: "off", symbol: "person.fill", label: "Off"),
+            Mode(id: "transparency", symbol: "person.and.background.dotted", label: "Trans-\nparency"),
+        ]
+        if anc.adaptiveSupported {
+            all.append(Mode(id: "adaptive", symbol: "person.fill", label: "Adaptive"))
+        }
+        all.append(Mode(id: "anc", symbol: "person.crop.circle", label: "Noise\nCancellation"))
+        return all
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("Listening Mode")
+            VStack(spacing: 7) {
+                HStack(spacing: 0) {
+                    ForEach(modes) { mode in
+                        let selected = anc.mode == mode.id
+                        Button {
+                            Task { await backend.setAncMode(mode.id) }
+                        } label: {
+                            Image(systemName: mode.symbol)
+                                .font(.system(size: 22, weight: .medium))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 58)
+                                .background { if selected { Capsule().fill(Color.black).padding(3) } }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(pending)
+                        .accessibilityLabel(mode.label.replacingOccurrences(of: "\n", with: " "))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+                .padding(3)
+                .background(AppColor.capsule, in: Capsule())
+
+                HStack(alignment: .top, spacing: 2) {
+                    ForEach(modes) { mode in
+                        Text(mode.label)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(.horizontal, 18)
+            .sensoryFeedback(.selection, trigger: anc.mode)
+            if pending {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Applying…")
+                        .font(.system(size: 13))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+                .padding(.horizontal, 40)
+            }
+        }
+    }
+}
+
+/// Built-in EQ presets as menu-style rows with a checkmark column.
+private struct EqPresetSection: View {
+    @EnvironmentObject private var backend: StudioBackend
+    let eq: NativeSnapshot.NativeEq
+    let pending: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("Equalizer")
+            SettingsGroup {
+                ForEach(eq.presets) { preset in
+                    let selected = eq.current == preset.id
+                    Button {
+                        Task { await backend.setEqPreset(preset.id) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .frame(width: 16)
+                                .opacity(selected ? 1 : 0)
+                            Image(systemName: "waveform.path.ecg")
+                                .frame(width: 22)
+                                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(AppColor.secondaryText))
+                            Text(preset.label)
+                                .font(.system(size: 16, weight: selected ? .semibold : .regular))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                            if pending, !selected {
+                                ProgressView().controlSize(.small)
+                            }
+                            if selected {
+                                Image(systemName: "speaker.wave.2.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(AppColor.good)
+                            }
+                        }
+                        .padding(.leading, 20)
+                        .padding(.trailing, 18)
+                        .frame(height: 52)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    if preset.id != eq.presets.last?.id {
+                        SettingsDivider(leading: 58)
+                    }
+                }
+            }
+            .padding(.horizontal, 18)
+            .sensoryFeedback(.selection, trigger: eq.current)
+        }
+    }
+}
+
+/// Find My Buds: chime one or both buds (Airoha RACE only).
+private struct FindMySection: View {
+    @EnvironmentObject private var backend: StudioBackend
+    let pending: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("Find My Buds")
+            SettingsGroup {
+                SettingsActionRow(title: "Ring left bud", symbol: "earbud.left", tint: .green) {
+                    Task { await backend.findBuds(true, target: "left") }
+                }
+                SettingsDivider()
+                SettingsActionRow(title: "Ring both buds", symbol: "earbuds", tint: .green) {
+                    Task { await backend.findBuds(true, target: "both") }
+                }
+                SettingsDivider()
+                SettingsActionRow(title: "Ring right bud", symbol: "earbud.right", tint: .green) {
+                    Task { await backend.findBuds(true, target: "right") }
+                }
+                SettingsDivider()
+                SettingsActionRow(title: pending ? "Ringing…" : "Stop ringing", symbol: "stop.circle", tint: .red) {
+                    Task { await backend.findBuds(false, target: "both") }
+                }
+            }
+            .padding(.horizontal, 18)
+            .disabled(pending)
+        }
+    }
+}
+
+private struct InfoSection: View {
+    let snapshot: NativeSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("About")
+            SettingsGroup {
+                SettingsValueRow(title: "Model", value: snapshot.modelName ?? "Not reported")
+                SettingsDivider(leading: 23)
+                SettingsValueRow(title: "Chipset", value: snapshot.chipLabel ?? snapshot.chipset ?? "Not reported")
+                SettingsDivider(leading: 23)
+                SettingsValueRow(title: "Firmware", value: snapshot.firmware ?? "Not reported")
+                SettingsDivider(leading: 23)
+                SettingsValueRow(title: "SDK", value: snapshot.sdk ?? "Not reported")
+                SettingsDivider(leading: 23)
+                SettingsValueRow(title: "Transport", value: transportLabel)
+            }
+            .padding(.horizontal, 18)
+        }
+    }
+
+    private var transportLabel: String {
+        switch snapshot.kind {
+        case "webbluetooth": "Bluetooth LE"
+        case "webserial": "USB serial"
+        case "bridge": "Mac bridge"
+        case "demo": "Demo"
+        case .some(let other): other
+        case nil: "Not reported"
+        }
+    }
+}
+
+private struct ActionsSection: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("Device")
+            SettingsGroup {
+                SettingsActionRow(title: "Refresh battery", symbol: "battery.100percent", tint: .green) {
+                    Task { await backend.refreshBattery() }
+                }
+                SettingsDivider()
+                SettingsActionRow(title: "Disconnect", symbol: nil, tint: .blue) {
+                    Task { await backend.disconnect() }
+                }
+            }
+            .padding(.horizontal, 18)
+            ErrorBanner()
+                .padding(.horizontal, 18)
+                .padding(.top, 4)
+        }
+    }
+}
+
+// MARK: - Controls sub-page
+
+/// The web Controls tab, reduced to the controls a native toggle/picker can drive.
+/// Rows for unsupported keys never appear, mirroring the web's per-chipset gating.
+private struct ControlsScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+    let snapshot: NativeSnapshot
+
+    /// Optimistic values between tap and the next snapshot arriving.
+    @State private var overrides: [String: NativeControl.Value] = [:]
+    @State private var pending: Set<String> = []
+
+    var body: some View {
+        List {
+            let toggles = activeToggles
+            if !toggles.isEmpty {
+                Section("Features") {
+                    ForEach(toggles, id: \.key) { row in
+                        toggleRow(row)
+                    }
+                }
+            }
+
+            if ancFilterControl != nil, snapshot.ancMode == "anc" {
+                Section("ANC Scene") {
+                    segmentedRow(key: "ancFilter",
+                                 title: "ANC filter",
+                                 options: ancFilterOptions,
+                                 symbol: "waveform.badge.magnifyingglass")
+                }
+            }
+
+            let pickers = activePickers
+            if !pickers.isEmpty {
+                Section("Gestures & Timing") {
+                    ForEach(pickers, id: \.key) { picker in
+                        segmentedRow(key: picker.key,
+                                     title: picker.title,
+                                     options: picker.options,
+                                     symbol: picker.symbol)
+                    }
+                }
+            }
+
+            let sliders = activeSliders
+            if !sliders.isEmpty {
+                Section("Sensitivity") {
+                    ForEach(sliders, id: \.key) { slider in
+                        sliderRow(slider)
+                    }
+                }
+            }
+
+            if toggles.isEmpty && pickers.isEmpty && sliders.isEmpty && ancFilterControl == nil {
+                Section {
+                    Text("No controls are writable on this chipset.")
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle("Controls & Gestures")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // MARK: Row models
+
+    private struct ToggleRowModel {
+        let key: String
+        let title: String
+        let symbol: String
+    }
+
+    private struct PickerRowModel {
+        let key: String
+        let title: String
+        let symbol: String
+        let options: [(value: NativeControl.Value, label: String)]
+    }
+
+    private struct SliderRowModel {
+        let key: String
+        let title: String
+        let range: ClosedRange<Double>
+    }
+
+    private static let toggleModels: [ToggleRowModel] = [
+        ToggleRowModel(key: "popupEnabled", title: "Show popup", symbol: "iphone.gen3.radiowaves.left.and.right"),
+        ToggleRowModel(key: "adaptiveAnc", title: "Adaptive ANC", symbol: "sparkles"),
+        ToggleRowModel(key: "vividTransparency", title: "Vivid transparency", symbol: "circle.lefthalf.filled"),
+        ToggleRowModel(key: "windNoiseReduction", title: "Wind noise reduction", symbol: "wind"),
+        ToggleRowModel(key: "conversationAwareness", title: "Conversation awareness", symbol: "waveform"),
+        ToggleRowModel(key: "inEarDetection", title: "In-ear detection", symbol: "ear"),
+        ToggleRowModel(key: "caseChime", title: "Case chime", symbol: "speaker.wave.2"),
+        ToggleRowModel(key: "heySiri", title: "Hey Siri", symbol: "mic"),
+        ToggleRowModel(key: "gameMode", title: "Game mode", symbol: "bolt.fill"),
+        ToggleRowModel(key: "touchWhileWorn", title: "Touch only when worn", symbol: "hand.tap"),
+        ToggleRowModel(key: "headGestures", title: "Head gestures", symbol: "gyroscope"),
+    ]
+
+    private static let pressSpeedOptions: [(value: NativeControl.Value, label: String)] = [
+        (.number(0), "Default"), (.number(1), "Slow"), (.number(2), "Slowest"),
+    ]
+
+    private static let holdOptions: [(value: NativeControl.Value, label: String)] = [
+        (.number(0), "Default"), (.number(1), "Shorter"), (.number(2), "Shortest"),
+    ]
+
+    private static let windOptions: [(value: NativeControl.Value, label: String)] = [
+        (.number(0), "Low"), (.number(1), "Medium"), (.number(2), "High"),
+    ]
+
+    private static let headTrackingOptions: [(value: NativeControl.Value, label: String)] = [
+        (.string("off"), "Off"), (.string("fixed"), "Fixed"), (.string("head-tracked"), "Head Tracked"),
+    ]
+
+    private var activeToggles: [ToggleRowModel] {
+        Self.toggleModels.filter { model in
+            control(for: model.key)?.supported == true && control(for: model.key)?.value.boolValue != nil
+        }
+    }
+
+    private var activePickers: [PickerRowModel] {
+        var models: [PickerRowModel] = []
+        if let tracking = control(for: "headTracking"), tracking.supported,
+           tracking.value.stringValue != nil {
+            models.append(PickerRowModel(key: "headTracking", title: "Head Tracking", symbol: "gyroscope",
+                                         options: Self.headTrackingOptions))
+        }
+        if let speed = control(for: "pressSpeed"), speed.supported {
+            models.append(PickerRowModel(key: "pressSpeed", title: "Press Speed", symbol: "speedometer",
+                                         options: Self.pressSpeedOptions))
+        }
+        if let hold = control(for: "holdDuration"), hold.supported {
+            models.append(PickerRowModel(key: "holdDuration", title: "Press & Hold Duration", symbol: "timer",
+                                         options: Self.holdOptions))
+        }
+        if let wind = control(for: "windSensitivity"), wind.supported {
+            models.append(PickerRowModel(key: "windSensitivity", title: "Wind Sensitivity", symbol: "wind",
+                                         options: Self.windOptions))
+        }
+        return models
+    }
+
+    private var activeSliders: [SliderRowModel] {
+        var models: [SliderRowModel] = []
+        for (key, title) in [("pressSensitivityL", "Press Sensitivity · Left"),
+                             ("pressSensitivityR", "Press Sensitivity · Right"),
+                             ("inEarSensitivityL", "In-Ear Sensitivity · Left"),
+                             ("inEarSensitivityR", "In-Ear Sensitivity · Right")] {
+            if let control = control(for: key), control.supported, control.value.numberValue != nil {
+                models.append(SliderRowModel(key: key, title: title, range: 0...100))
+            }
+        }
+        return models
+    }
+
+    private var ancFilterControl: NativeControl? {
+        guard let control = control(for: "ancFilter"), control.supported else { return nil }
+        return control
+    }
+
+    private var ancFilterOptions: [(value: NativeControl.Value, label: String)] {
+        snapshot.ancSceneKind == "deep"
+            ? [(.number(1), "Deep"), (.number(2), "Balanced"), (.number(3), "Mild")]
+            : [(.number(1), "Default"), (.number(2), "Indoor"), (.number(3), "Outdoor")]
+    }
+
+    private func control(for key: String) -> NativeControl? {
+        if let override = overrides[key] {
+            return NativeControl(supported: true, value: override)
+        }
+        return snapshot.controls?[key]
+    }
+
+    // MARK: Rows
+
+    private func toggleRow(_ model: ToggleRowModel) -> some View {
+        let control = self.control(for: model.key)
+        let isPending = pending.contains(model.key)
+        return HStack(spacing: 14) {
+            Image(systemName: model.symbol)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 26)
+            Text(model.title)
+                .font(.system(size: 16))
+                .foregroundStyle(.white)
+            Spacer(minLength: 8)
+            if isPending {
+                ProgressView().controlSize(.small)
+            }
+            Toggle(model.title, isOn: Binding(
+                get: { control?.value.boolValue ?? false },
+                set: { write(model.key, .bool($0)) }
+            ))
+            .labelsHidden()
+            .tint(.green)
+            .disabled(isPending)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func segmentedRow(key: String,
+                              title: String,
+                              options: [(value: NativeControl.Value, label: String)],
+                              symbol: String) -> some View {
+        let control = self.control(for: key)
+        let isPending = pending.contains(key)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 26)
+                Text(title)
+                    .font(.system(size: 16))
+                    .foregroundStyle(.white)
+                Spacer()
+                if isPending { ProgressView().controlSize(.small) }
+            }
+            Picker(title, selection: Binding(
+                get: { control?.value ?? options.first!.value },
+                set: { write(key, $0) }
+            )) {
+                ForEach(options, id: \.label) { option in
+                    Text(option.label).tag(option.value)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(isPending)
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func sliderRow(_ model: SliderRowModel) -> some View {
+        let control = self.control(for: model.key)
+        let isPending = pending.contains(model.key)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 26)
+                Text(model.title)
+                    .font(.system(size: 16))
+                    .foregroundStyle(.white)
+                Spacer()
+                Text("\(Int(control?.value.numberValue ?? 0))%")
+                    .font(.system(size: 14))
+                    .monospacedDigit()
+                    .foregroundStyle(AppColor.secondaryText)
+                if isPending { ProgressView().controlSize(.small) }
+            }
+            Slider(value: Binding(
+                get: { control?.value.numberValue ?? 0 },
+                set: { write(model.key, .number($0), deferred: true) }
+            ), in: model.range)
+            .tint(.green)
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// Sliders fire continuously; only the final value is written (see `write`).
+    private func write(_ key: String, _ value: NativeControl.Value, deferred: Bool = false) {
+        if deferred {
+            sliderCommitter[key] = value
+            sliderCommitTask?.cancel()
+            let task = Task {
+                try? await Task.sleep(nanoseconds: 350_000_000)
+                guard !Task.isCancelled else { return }
+                commit(key, sliderCommitter[key] ?? value)
+            }
+            sliderCommitTask = task
+        } else {
+            commit(key, value)
+        }
+    }
+
+    @State private var sliderCommitter: [String: NativeControl.Value] = [:]
+    @State private var sliderCommitTask: Task<Void, Never>?
+
+    private func commit(_ key: String, _ value: NativeControl.Value) {
+        overrides[key] = value
+        pending.insert(key)
+        Task {
+            await backend.setControl(key, value)
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            pending.remove(key)
+            overrides[key] = nil
+        }
+    }
+}
+
+// MARK: - Identity tab
+
+/// Device passport plus Bluetooth-name and serial edits with read-back verification.
+private struct IdentityScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    private enum Field: String, Identifiable {
+        case btName, serialCase, serialLeft, serialRight
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .btName: "Bluetooth Name"
+            case .serialCase: "Case Serial"
+            case .serialLeft: "Left Serial"
+            case .serialRight: "Right Serial"
+            }
+        }
+    }
+
+    @State private var editing: Field?
+    @State private var draft = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    if let snapshot = backend.snapshot, snapshot.connected {
+                        if let identity = snapshot.identity {
+                            identityGroup(snapshot: snapshot, identity: identity)
+                        }
+                        InfoSection(snapshot: snapshot)
+                    } else {
+                        Text("Connect your earbuds in Studio to see identity details.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(AppColor.secondaryText)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 40)
+                    }
+                }
+                .padding(.top, 12)
+            }
+            .background(Color.black.ignoresSafeArea())
+            .scrollIndicators(.hidden)
+            .navigationTitle("Identity")
+            .navigationBarTitleDisplayMode(.inline)
+            .alert(editing?.title ?? "Edit", isPresented: Binding(
+                get: { editing != nil },
+                set: { if !$0 { editing = nil } }
+            )) {
+                TextField(editing == .btName ? "New name" : "New serial", text: $draft)
+                Button("Save") { commitEdit() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(editing == .btName
+                     ? "1–32 UTF-8 bytes. Verified by read-back after writing."
+                     : "Printable ASCII only. Verified by read-back after writing.")
+            }
+        }
+    }
+
+    private func identityGroup(snapshot: NativeSnapshot, identity: NativeSnapshot.NativeIdentity) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading("Identity")
+            SettingsGroup {
+                editRow(field: .btName, title: "Bluetooth Name",
+                        value: identity.btName, pending: snapshot.pending["btName"] == true)
+                SettingsDivider(leading: 23)
+                if identity.serial != nil {
+                    editRow(field: .serialCase, title: "Case Serial",
+                            value: identity.serial, pending: snapshot.pending["serial"] == true)
+                    SettingsDivider(leading: 23)
+                }
+                if identity.serialLeft != nil {
+                    editRow(field: .serialLeft, title: "Left Serial",
+                            value: identity.serialLeft, pending: snapshot.pending["serial"] == true)
+                    SettingsDivider(leading: 23)
+                }
+                if identity.serialRight != nil {
+                    editRow(field: .serialRight, title: "Right Serial",
+                            value: identity.serialRight, pending: snapshot.pending["serial"] == true)
+                    SettingsDivider(leading: 23)
+                }
+            }
+            .padding(.horizontal, 18)
+
+            if identity.nameMismatch {
+                Label("The buds report different names — edit the name to repair both copies.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(AppColor.warn)
+                    .padding(.horizontal, 30)
+            }
+
+            Text("Writes are verified by reading the value back from the buds. The iPhone picks up the new name after reconnecting.")
+                .font(.system(size: 13))
+                .foregroundStyle(AppColor.headingText)
+                .padding(.horizontal, 30)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func editRow(field: Field, title: String, value: String?, pending: Bool) -> some View {
+        Button {
+            draft = value ?? ""
+            editing = field
+        } label: {
+            HStack(spacing: 12) {
+                Text(title).foregroundStyle(.white)
+                Spacer(minLength: 8)
+                if pending {
+                    ProgressView().controlSize(.small)
+                }
+                Text(value ?? "Not set")
+                    .foregroundStyle(AppColor.secondaryText)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Image(systemName: "square.and.pencil")
+                    .font(.system(size: 13))
+                    .foregroundStyle(AppColor.accent)
+            }
+            .font(.system(size: 16))
+            .padding(.leading, 20)
+            .padding(.trailing, 18)
+            .frame(height: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(pending)
+    }
+
+    private func commitEdit() {
+        guard let field = editing else { return }
+        let value = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return }
+        Task {
+            switch field {
+            case .btName: await backend.setBluetoothName(value)
+            case .serialCase: await backend.setSerial("case", value)
+            case .serialLeft: await backend.setSerial("left", value)
+            case .serialRight: await backend.setSerial("right", value)
+            }
+        }
+        editing = nil
+    }
+}
+
+// MARK: - Lab tab
+
+private struct LabScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    private static let time: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss.SSS"
+        return formatter
+    }()
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let snapshot = backend.snapshot {
+                    labList(snapshot: snapshot, logs: snapshot.logs)
+                } else {
+                    ContentUnavailableView("Starting Studio…",
+                                           systemImage: "flask",
+                                           description: Text("The Lab tools wake up with the Studio backend."))
+                }
+            }
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle("Lab")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Clear", systemImage: "trash") {
+                        Task { await backend.clearLogs() }
+                    }
+                    .disabled(backend.snapshot?.logs.isEmpty ?? true)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func labList(snapshot: NativeSnapshot, logs: [NativeSnapshot.NativeLogLine]) -> some View {
+        let yfy = snapshot.chipset == "yfy"
+        List {
+            Section("Tools") {
+                NavigationLink {
+                    NvkeyInspectorScreen(snapshot: snapshot)
+                } label: {
+                    SettingsNavRow(title: "NVKEY Inspector", symbol: "memorychip", tint: .blue)
+                }
+                .buttonStyle(.plain)
+                .disabled(!yfy)
+
+                NavigationLink {
+                    FlashDumpScreen(snapshot: snapshot)
+                } label: {
+                    SettingsNavRow(title: "Flash Dumper (read-only)", symbol: "internaldrive", tint: .green)
+                }
+                .buttonStyle(.plain)
+                .disabled(!yfy)
+
+                if !yfy, snapshot.connected {
+                    Text("The Lab tools need a TigerBuilder / Airoha (YFY) connection.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+            }
+
+            if logs.isEmpty {
+                Section {
+                    Text("No packets yet — connect your earbuds to see RACE traffic.")
+                        .font(.system(size: 13))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+            } else {
+                Section("Packets") {
+                    ForEach(logs.reversed()) { line in
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 8) {
+                                Text(Self.time.string(from: Date(timeIntervalSince1970: line.ts / 1000)))
+                                    .monospacedDigit()
+                                Text(line.dir.uppercased())
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(line.dir == "tx" ? AppColor.warn : AppColor.good)
+                                Text(String(format: "%04X", line.cmd))
+                            }
+                            .font(.system(size: 12, weight: .medium))
+                            Text(line.hex)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(AppColor.secondaryText)
+                                .textSelection(.enabled)
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .listRowBackground(AppColor.card)
+        .listRowSeparatorTint(Color.white.opacity(0.12))
+    }
+}
+
+// MARK: - Shared components
+
+/// Earbuds icon, device name and a live connection dot.
+private struct StatusHeader: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    private var connecting: Bool { backend.snapshot?.connecting != nil }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "earbuds")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(connecting ? AppColor.secondaryText : AppColor.accent)
+                .symbolEffect(.pulse, isActive: connecting)
+                .frame(width: 42, height: 42)
+                .background(AppColor.card, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(deviceName)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(connecting ? AppColor.warn : AppColor.good)
+                        .frame(width: 6, height: 6)
+                    Text(connecting ? "Searching…" : "Connected")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .animation(.smooth, value: connecting)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var deviceName: String {
+        backend.snapshot?.modelName ?? "AirReps earbuds"
+    }
+}
+
+private struct ErrorBanner: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    var body: some View {
+        if let error = displayError {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(AppColor.warn)
+                Text(error)
+                    .font(.system(size: 13, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button {
+                    backend.lastError = nil
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(AppColor.secondaryText)
+            }
+            .padding(12)
+            .background(AppColor.warn.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    private var displayError: String? {
+        backend.lastError ?? backend.snapshot?.connectError
+    }
+}
+
+private struct SectionHeading: View {
+    @EnvironmentObject private var language: LanguageStore
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(language.t(text).uppercased())
+            .font(.system(size: 13, weight: .semibold))
+            .tracking(0.8)
+            .foregroundStyle(AppColor.headingText)
+            .padding(.horizontal, 40)
+    }
+}
+
+private struct SettingsGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0, content: content)
+            .background(AppColor.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+private struct SettingsValueRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title).foregroundStyle(.white)
+            Spacer(minLength: 8)
+            Text(value)
+                .foregroundStyle(AppColor.secondaryText)
+                .multilineTextAlignment(.trailing)
+        }
+        .font(.system(size: 16))
+        .padding(.leading, 20)
+        .padding(.trailing, 18)
+        .padding(.vertical, 16)
+    }
+}
+
+private struct SettingsActionRow: View {
+    let title: String
+    let symbol: String?
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 28, height: 28)
+                        .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 7))
+                }
+                Text(title)
+                    .font(.system(size: 16))
+                    .foregroundStyle(tint)
+                Spacer()
+                if symbol != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.gray)
+                }
+            }
+            .padding(.leading, 20)
+            .padding(.trailing, 18)
+            .frame(height: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct SettingsDivider: View {
+    var leading: CGFloat = 64
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.12))
+            .frame(height: 0.5)
+            .padding(.leading, leading)
+    }
+}
+
+/// Navigation row label: tinted symbol in a dark square, title, chevron.
+private struct SettingsNavRow: View {
+    let title: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 28, height: 28)
+                .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 7))
+            Text(title)
+                .font(.system(size: 16))
+                .foregroundStyle(.white)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.gray)
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 18)
+        .frame(height: 56)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Web toasts rendered as bottom cards, FlyEQ undo-toast style.
+private struct ToastOverlay: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(backend.snapshot?.toasts ?? []) { toast in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: symbol(for: toast.tone))
+                        .foregroundStyle(color(for: toast.tone))
+                        .padding(.top, 2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(toast.title)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white)
+                        if let body = toast.body, !body.isEmpty {
+                            Text(body)
+                                .font(.system(size: 12))
+                                .foregroundStyle(AppColor.secondaryText)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        Task { await backend.dismissToast(toast.id) }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(AppColor.secondaryText)
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .padding(14)
+                .background(AppColor.card.opacity(0.98), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .padding(.horizontal, 16)
+        .animation(.smooth, value: backend.snapshot?.toasts.count)
+    }
+
+    private func symbol(for tone: String) -> String {
+        switch tone {
+        case "success": "checkmark.circle.fill"
+        case "error": "exclamationmark.circle.fill"
+        case "warning": "exclamationmark.triangle.fill"
+        default: "info.circle.fill"
+        }
+    }
+
+    private func color(for tone: String) -> Color {
+        switch tone {
+        case "success": AppColor.good
+        case "error": AppColor.low
+        case "warning": AppColor.warn
+        default: AppColor.accent
+        }
+    }
+}

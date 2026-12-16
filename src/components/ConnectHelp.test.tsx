@@ -172,30 +172,16 @@ describe("connect failure guidance", () => {
     expect(renderPanel(NAV.windows)).not.toContain("brave://");
   });
 
-  it("offers the report action once per failure, on every platform and in both languages", () => {
-    const count = (html: string, text: string) => html.split(text).length - 1;
+  it("keeps failures as guidance only — no report action remains", () => {
     const failed: ConnectFailure = {
       transport: "webserial",
       reason: "port-open",
       detail: "Failed to open serial port.",
     };
     for (const nav of [NAV.mac, NAV.windows, NAV.ipadDesktopMode]) {
-      expect(count(renderFailure(nav, failed), "Report this problem")).toBe(1);
+      expect(renderFailure(nav, failed)).not.toContain("Report this problem");
     }
-    expect(count(renderFailure(NAV.windows, failed, "zh"), "反馈这个问题")).toBe(1);
-
-    // A closed or empty picker is a hint, not an error, but "my earbuds are not in the
-    // list" is still worth reporting: the action is there as a quiet link.
-    const hint = renderFailure(NAV.windows, {
-      transport: "webserial",
-      reason: "picker-dismissed",
-      detail: "",
-    });
-    expect(hint).toContain('role="status"');
-    expect(count(hint, "Report this problem")).toBe(1);
-
-    // The Connect panel itself no longer carries a second copy.
-    expect(renderPanel(NAV.windows)).not.toContain("Report this problem");
+    expect(renderFailure(NAV.windows, failed, "zh")).not.toContain("反馈这个问题");
   });
 
   it("keeps Mac instructions away from a desktop-mode iPad", () => {

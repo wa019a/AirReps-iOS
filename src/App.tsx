@@ -33,12 +33,7 @@ import { cx } from "./util";
 import { BrandMark } from "./components/BrandMark";
 import { LanguageToggle, useI18n, type MessageKey } from "./i18n";
 import { registerWebMcpTools } from "./lib/webmcp";
-import {
-  ReportFooterLink,
-  ReportHeaderButton,
-  ReportHost,
-  ReportThisButton,
-} from "./report/ReportDialog";
+import { NativeHostBridge } from "./native/hostBridge";
 
 const TABS: Record<
   TabId,
@@ -142,7 +137,6 @@ function Header() {
           <span className="hidden sm:inline">{t("header.compatibleModels")}</span>
           <span className="hidden min-[420px]:inline sm:hidden">{t("header.modelsShort")}</span>
         </button>
-        <ReportHeaderButton />
         <LanguageToggle />
       </div>
     </header>
@@ -359,15 +353,6 @@ function Toasts({ aboveTabBar }: { aboveTabBar: boolean }) {
                   {item.body}
                 </div>
               )}
-              {item.tone === "error" && (
-                <ReportThisButton
-                  variant="link"
-                  className="mt-1.5"
-                  source="toast"
-                  message={[item.title, item.body].filter(Boolean).join(": ")}
-                  onOpen={() => dismissToast(item.id)}
-                />
-              )}
             </div>
             <button
               type="button"
@@ -458,7 +443,6 @@ function Shell() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>{t("footer.disclaimer")}</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <ReportFooterLink />
             <button
               type="button"
               disabled={fotaLock}
@@ -492,7 +476,6 @@ function Shell() {
       )}
       <ModelsDrawer />
       <QcCardModal />
-      <ReportHost />
       <Toasts aboveTabBar={!home} />
     </>
   );
@@ -501,6 +484,7 @@ function Shell() {
 export default function App() {
   return (
     <SessionProvider>
+      <NativeHostBridge />
       <Shell />
     </SessionProvider>
   );

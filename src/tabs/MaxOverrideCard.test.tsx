@@ -60,14 +60,12 @@ describe("MaxOverrideCard", () => {
     const { checkboxDisabled, button } = render();
     expect(checkboxDisabled).toBe(true);
     expect(button("Download official 152.6.23.50")?.disabled).toBe(true);
-    expect(button("Send layout report")).toBeNull();
   });
 
   it("enables the download only after the check passed and the box is ticked", () => {
     const passedOnly = render({ verdict: PASSED });
     expect(passedOnly.checkboxDisabled).toBe(false);
     expect(passedOnly.button("Download official")?.disabled).toBe(true);
-    expect(passedOnly.button("Send layout report")).not.toBeNull();
 
     const ready = render({ verdict: PASSED, optIn: true });
     expect(ready.button("Download official")?.disabled).toBe(false);

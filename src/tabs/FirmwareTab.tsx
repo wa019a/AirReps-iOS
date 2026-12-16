@@ -81,7 +81,6 @@ import {
   type OfficialMaxTarget,
 } from "../lib/maxLayout";
 import { rememberMaxLayout } from "../maxLayoutStore";
-import { openReport } from "../report/store";
 import {
   COMMUNITY_FIRMWARES,
   INFO_FIRMWARE_ADVISORIES,
@@ -107,7 +106,6 @@ import { buildDemoFotaPackage } from "../demoFota";
 import { describeSession } from "../deviceView";
 import { useI18n, type MessageKey } from "../i18n";
 import { copyText, cx, formatBytes, hex32 } from "../util";
-import { ReportThisButton } from "../report/ReportDialog";
 
 type FlashState =
   | { phase: "idle" }
@@ -314,25 +312,6 @@ export function MaxOverrideCard({
           >
             {checking ? t("firmware.maxOverrideChecking") : t("firmware.maxOverrideRunCheck")}
           </Button>
-          {(verdict || error) && (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={ShieldAlert}
-              disabled={checking}
-              onClick={() =>
-                openReport({
-                  source: "firmware.max-layout",
-                  category: "firmware",
-                  message: verdict
-                    ? `Max layout check for ${target.id}: ${verdict.ok ? "passed" : "failed"}`
-                    : (error ?? undefined),
-                })
-              }
-            >
-              {t("firmware.maxOverrideSendReport")}
-            </Button>
-          )}
         </div>
         {error && (
           <div className="notice notice-bad mt-2.5">
@@ -3043,11 +3022,6 @@ export function FirmwareTab() {
                   >
                     {t("common.startOver")}
                   </Button>
-                  <ReportThisButton
-                    source="flash-error"
-                    category="firmware"
-                    message={flash.message}
-                  />
                 </div>
               )}
             </div>

@@ -192,7 +192,6 @@ describe("Huilian model resolution", () => {
     expect(unknown).toContain(m["hero.huilianUnknownModel"].replace("{code}", "A12 Pro"));
     expect(unknown).toContain("data-unrecognized-model");
     expect(unknown).toContain(m["hero.huilianUnknownNote"].slice(0, 20));
-    expect(unknown).toContain(m["report.reportThis"]);
     expect(unknown).not.toMatch(/AirPods Pro 2 V5\.4/);
 
     state.session = huilianSession("H2S Ultra", "SL6801");

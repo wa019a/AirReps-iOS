@@ -4,8 +4,7 @@ import SwiftUI
 struct AirRepsStudioApp: App {
     var body: some Scene {
         WindowGroup {
-            StudioWebView()
-                .ignoresSafeArea()
+            NativeRootView()
         }
     }
 }

@@ -1,0 +1,238 @@
+import SwiftUI
+import UIKit
+
+/// The web EQ tab's parametric editor: curve, 10 faders, curated presets,
+/// flash slots and share codes. YFY (Airoha) connections only.
+struct EqEditorScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+    let initial: NativeSnapshot.NativeEqEditor
+    let currentPending: Bool
+
+    @State private var gains: [Double]
+    @State private var curveName: String
+    @State private var importPresented = false
+    @State private var importText = ""
+    @State private var importError: String?
+
+    init(editor: NativeSnapshot.NativeEqEditor, pending: Bool) {
+        initial = editor
+        currentPending = pending
+        _gains = State(initialValue: editor.bands.map(\.gain))
+        _curveName = State(initialValue: editor.name)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                VStack(spacing: 10) {
+                    Text(curveName)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    EqCurveView(gains: gains)
+                        .frame(height: 120)
+                    faderRow
+                    Text("32 Hz → 16 kHz · ±12 dB · applied live while you drag")
+                        .font(.system(size: 12))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+
+            Section("Presets") {
+                ForEach(initial.presets) { preset in
+                    Button {
+                        gains = preset.gains
+                        Task { await backend.setEqBands(preset.gains) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .frame(width: 16)
+                                .opacity(matches(preset.gains) ? 1 : 0)
+                            Text(preset.name)
+                                .font(.system(size: 16, weight: matches(preset.gains) ? .semibold : .regular))
+                                .foregroundStyle(.white)
+                            Spacer()
+                            Text(preset.description)
+                                .font(.system(size: 11))
+                                .foregroundStyle(AppColor.secondaryText)
+                                .lineLimit(1)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Section {
+                Button {
+                    Task {
+                        if let code = await backend.exportEqShareCode() {
+                            UIPasteboard.general.string = code
+                        }
+                    }
+                } label: {
+                    Label("Copy share code", systemImage: "doc.on.doc")
+                        .font(.system(size: 16))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    importText = ""
+                    importError = nil
+                    importPresented = true
+                } label: {
+                    Label("Import code…", systemImage: "square.and.arrow.down")
+                        .font(.system(size: 16))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Section {
+                Picker("Slot", selection: $slot) {
+                    ForEach(1...4, id: \.self) { Text("Slot \($0)").tag($0) }
+                }
+                .pickerStyle(.segmented)
+
+                Button {
+                    Task { await backend.saveEqSlot(slot) }
+                } label: {
+                    HStack {
+                        Spacer()
+                        if currentPending {
+                            ProgressView().controlSize(.small)
+                        }
+                        Text("Save to buds")
+                            .font(.system(size: 16, weight: .semibold))
+                        Spacer()
+                    }
+                    .frame(height: 34)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .disabled(currentPending)
+
+                Text("Writes the curve to flash NVKEY slot \(slot) on both buds and activates it — it survives reboots.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(AppColor.secondaryText)
+            } header: {
+                Text("Save to buds")
+            } footer: {
+                EmptyView()
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle("Equalizer")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Import EQ code", isPresented: $importPresented) {
+            TextField("AIRREPS-EQ1:…", text: $importText)
+            Button("Import") {
+                Task {
+                    if let name = await backend.importEqShareCode(importText) {
+                        curveName = name
+                        // The refreshed bands arrive with the next snapshot.
+                    } else if let error = backend.lastError {
+                        importError = error
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(importError ?? "Paste an AIRREPS-EQ1: code or AutoEQ / EqualizerAPO filters.")
+        }
+        // An import replaces both name and curve in the store.
+        .onChange(of: initial.name) { _, newName in
+            curveName = newName
+            gains = initial.bands.map(\.gain)
+        }
+    }
+
+    @State private var slot = 1
+
+    private var faderRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(initial.bands.indices, id: \.self) { index in
+                    VStack(spacing: 6) {
+                        Slider(
+                            value: Binding(
+                                get: { gains[index] },
+                                set: { newValue in
+                                    gains[index] = newValue
+                                }
+                            ),
+                            in: -12...12
+                        ) { editing in
+                            if !editing {
+                                Task { await backend.setEqBands(gains) }
+                            }
+                        }
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 132, height: 30)
+                        .frame(width: 30, height: 132)
+                        Text(freqLabel(initial.bands[index].freq))
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(AppColor.secondaryText)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 62)
+        }
+    }
+
+    private func matches(_ presetGains: [Double]) -> Bool {
+        guard presetGains.count == gains.count else { return false }
+        return zip(presetGains, gains).allSatisfy { abs($0 - $1) < 0.05 }
+    }
+
+    private func freqLabel(_ hertz: Double) -> String {
+        hertz >= 1000 ? "\(Int(hertz / 1000))k" : "\(Int(hertz))"
+    }
+}
+
+/// Straight-line response curve over a log frequency axis, like the web's MiniCurve.
+private struct EqCurveView: View {
+    let gains: [Double]
+
+    private static let frequencies: [Double] = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            let height = geometry.size.height
+            ZStack {
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: height / 2))
+                    path.addLine(to: CGPoint(x: width, y: height / 2))
+                }
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+
+                Path { path in
+                    for (index, gain) in gains.enumerated() where index < Self.frequencies.count {
+                        let x = Self.xPosition(Self.frequencies[index], width: width)
+                        let y = (1 - (gain + 12) / 24) * height
+                        if index == 0 {
+                            path.move(to: CGPoint(x: x, y: y))
+                        } else {
+                            path.addLine(to: CGPoint(x: x, y: y))
+                        }
+                    }
+                }
+                .stroke(AppColor.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            }
+        }
+    }
+
+    private static func xPosition(_ hertz: Double, width: CGFloat) -> CGFloat {
+        let normalized = log2(hertz / 20) / log2(20000 / 20)
+        return CGFloat(normalized) * width
+    }
+}
