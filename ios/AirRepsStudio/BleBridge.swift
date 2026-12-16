@@ -70,9 +70,9 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         case "requestDevice":
             requestDevice(id: id, body: body)
         case "gattConnect":
-            withDevice(id) { gattConnect(requestId: id, deviceId: $0) }
+            withDevice(id, body) { gattConnect(requestId: id, deviceId: $0) }
         case "gattDisconnect":
-            if let dev = deviceId(body) { central.cancelPeripheralConnection(peripherals[dev]!) }
+            withDevice(id, body) { central.cancelPeripheralConnection(peripherals[$0]!) }
             resolve(id, [:])
         case "readValue":
             enqueueGatt(id: id, body: body, kind: .read)
@@ -95,8 +95,8 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         (body["deviceId"] as? String).flatMap(UUID.init(uuidString:))
     }
 
-    private func withDevice(_ id: Int, _ body: [String: Any]? = nil, _ run: (UUID) -> Void) {
-        guard let uuid = deviceId(body ?? [:]), peripherals[uuid] != nil else {
+    private func withDevice(_ id: Int, _ body: [String: Any], _ run: (UUID) -> Void) {
+        guard let uuid = deviceId(body), peripherals[uuid] != nil else {
             return reject(id, "unknown device", name: "NotFoundError")
         }
         run(uuid)
@@ -421,15 +421,12 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         send("webbleNative.event(\(json(event)))")
     }
 
+    /// Serializes a value as a JS literal. Strings and dictionaries go through a one-element array so
+    /// JSONSerialization accepts scalars too.
     private func json(_ value: Any) -> String {
-        if let s = value as? String, let data = try? JSONSerialization.data(withJSONObject: [s]),
-           let text = String(data: data, encoding: .utf8) {
-            return String(text.dropFirst().dropLast())
-        }
-        guard JSONSerialization.isValidJSONObject(value),
-              let data = try? JSONSerialization.data(withJSONObject: value),
-              let text = String(data: data, encoding: .utf8) else { return "null" }
-        return text
+        guard let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let wrapped = String(data: data, encoding: .utf8) else { return "null" }
+        return String(wrapped.dropFirst().dropLast())
     }
 
     private func send(_ script: String) {
