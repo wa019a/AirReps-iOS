@@ -9,8 +9,10 @@ targets:
     platform: iOS
     sources:
       - path: AirRepsStudio
-    resources:
+        excludes:
+          - studio/**
       - path: AirRepsStudio/studio
+        type: folder
         buildPhase: resources
     info:
       path: AirRepsStudio/Info.plist
