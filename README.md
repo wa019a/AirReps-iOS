@@ -114,7 +114,7 @@ AirReps Studio publishes versioned, tagged GitHub Releases (`v1.0.0`, `v1.1.0`, 
 
 - **Every bundled TigerBuilder build** is verified locally by SHA-256 and target chip before any flash sector is erased.
 - **Huilian OTA flashing** is explicitly gated behind pre-flight checks (both buds connected, ≥ 40% battery, not charging, `C0 13` OTA support) and a mandatory **Discretion Advised** acknowledgment.
-- All protocol frames, firmware parsing, and audio synthesis run 100% locally in your browser. Nothing is uploaded unless you choose **Report a problem**, which shows exactly what it will send first.
+- All protocol frames, firmware parsing, and audio synthesis run 100% locally in your browser. Nothing is uploaded.
 
 ---
 
