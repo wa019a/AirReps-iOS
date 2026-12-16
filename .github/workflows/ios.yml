@@ -39,11 +39,27 @@ jobs:
       - name: Generate Xcode project
         working-directory: ios
         run: xcodegen generate
-      - name: Build for iOS Simulator
+      - name: Build unsigned device app
         working-directory: ios
         run: |
           xcodebuild build \
             -project AirRepsStudio.xcodeproj \
             -scheme AirRepsStudio \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "AirRepsStudio.app" -print -quit)
+          test -n "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qr AirRepsStudio-unsigned.ipa Payload
+          rm -rf Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirRepsStudio-unsigned-ipa
+          path: ios/AirRepsStudio-unsigned.ipa
+          if-no-files-found: error
