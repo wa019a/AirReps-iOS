@@ -1,6 +1,45 @@
 import Foundation
 import WebKit
 
+/// One toggle/picker control from the web backend: current value plus whether
+/// the connected chipset supports writing it.
+struct NativeControl: Decodable {
+    let supported: Bool
+    let value: Value
+
+    enum Value: Decodable, Hashable {
+        case bool(Bool)
+        case number(Double)
+        case string(String)
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            if let value = try? container.decode(Bool.self) {
+                self = .bool(value)
+            } else if let value = try? container.decode(Double.self) {
+                self = .number(value)
+            } else {
+                self = .string(try container.decode(String.self))
+            }
+        }
+
+        var boolValue: Bool? {
+            if case .bool(let value) = self { return value }
+            return nil
+        }
+
+        var numberValue: Double? {
+            if case .number(let value) = self { return value }
+            return nil
+        }
+
+        var stringValue: String? {
+            if case .string(let value) = self { return value }
+            return nil
+        }
+    }
+}
+
 /// Decoded mirror of the snapshot posted by src/native/hostBridge.tsx.
 struct NativeSnapshot: Decodable {
     let ready: Bool
@@ -38,45 +77,6 @@ struct NativeSnapshot: Decodable {
         let mode: String?
         let supported: Bool
         let adaptiveSupported: Bool
-    }
-
-    /// One toggle/picker control from the web backend: current value plus whether
-    /// the connected chipset supports writing it.
-    struct NativeControl: Decodable {
-        let supported: Bool
-        let value: Value
-
-        enum Value: Decodable, Hashable {
-            case bool(Bool)
-            case number(Double)
-            case string(String)
-
-            init(from decoder: Decoder) throws {
-                let container = try decoder.singleValueContainer()
-                if let value = try? container.decode(Bool.self) {
-                    self = .bool(value)
-                } else if let value = try? container.decode(Double.self) {
-                    self = .number(value)
-                } else {
-                    self = .string(try container.decode(String.self))
-                }
-            }
-
-            var boolValue: Bool? {
-                if case .bool(let value) = self { return value }
-                return nil
-            }
-
-            var numberValue: Double? {
-                if case .number(let value) = self { return value }
-                return nil
-            }
-
-            var stringValue: String? {
-                if case .string(let value) = self { return value }
-                return nil
-            }
-        }
     }
 
     struct NativeEq: Decodable {

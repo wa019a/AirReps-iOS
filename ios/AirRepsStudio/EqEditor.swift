@@ -159,28 +159,14 @@ struct EqEditorScreen: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 14) {
                 ForEach(initial.bands.indices, id: \.self) { index in
-                    VStack(spacing: 6) {
-                        Slider(
-                            value: Binding(
-                                get: { gains[index] },
-                                set: { newValue in
-                                    gains[index] = newValue
-                                }
-                            ),
-                            in: -12...12
-                        ) { editing in
-                            if !editing {
-                                Task { await backend.setEqBands(gains) }
-                            }
-                        }
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: 132, height: 30)
-                        .frame(width: 30, height: 132)
-                        Text(freqLabel(initial.bands[index].freq))
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(AppColor.secondaryText)
-                    }
-                    .padding(.vertical, 2)
+                    FaderColumn(
+                        frequency: initial.bands[index].freq,
+                        gain: Binding(
+                            get: { gains[index] },
+                            set: { gains[index] = $0 }
+                        ),
+                        onCommit: { Task { await backend.setEqBands(gains) } }
+                    )
                 }
             }
             .padding(.horizontal, 8)
@@ -192,9 +178,31 @@ struct EqEditorScreen: View {
         guard presetGains.count == gains.count else { return false }
         return zip(presetGains, gains).allSatisfy { abs($0 - $1) < 0.05 }
     }
+}
 
-    private func freqLabel(_ hertz: Double) -> String {
-        hertz >= 1000 ? "\(Int(hertz / 1000))k" : "\(Int(hertz))"
+/// One rotated ±12 dB fader with its frequency label.
+private struct FaderColumn: View {
+    let frequency: Double
+    @Binding var gain: Double
+    let onCommit: () -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Slider(value: $gain, in: -12...12) { editing in
+                if !editing { onCommit() }
+            }
+            .rotationEffect(.degrees(-90))
+            .frame(width: 132, height: 30)
+            .frame(width: 30, height: 132)
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(AppColor.secondaryText)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var label: String {
+        frequency >= 1000 ? "\(Int(frequency / 1000))k" : "\(Int(frequency))"
     }
 }
 

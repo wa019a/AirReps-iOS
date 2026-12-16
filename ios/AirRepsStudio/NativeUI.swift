@@ -302,16 +302,18 @@ private struct BatteryOverview: View {
     var body: some View {
         HStack(alignment: .center, spacing: 46) {
             VStack(spacing: 10) {
-                if snapshot.battery?.hasLR == true {
-                    HStack(spacing: 2) {
-                        Image(systemName: "earbud.left")
-                            .font(.system(size: 30, weight: .light))
-                        Image(systemName: "earbud.right")
-                            .font(.system(size: 30, weight: .light))
+                Group {
+                    if snapshot.battery?.hasLR == true {
+                        HStack(spacing: 2) {
+                            Image(systemName: "earbud.left")
+                                .font(.system(size: 30, weight: .light))
+                            Image(systemName: "earbud.right")
+                                .font(.system(size: 30, weight: .light))
+                        }
+                    } else {
+                        Image(systemName: "headphones")
+                            .font(.system(size: 36, weight: .light))
                     }
-                } else {
-                    Image(systemName: "headphones")
-                        .font(.system(size: 36, weight: .light))
                 }
                 .foregroundStyle(.white)
                 .frame(height: 64)
@@ -815,6 +817,11 @@ private struct ControlsScreen: View {
                               symbol: String) -> some View {
         let control = self.control(for: key)
         let isPending = pending.contains(key)
+        let fallback = options.first!.value
+        let selection = Binding<NativeControl.Value>(
+            get: { control?.value ?? fallback },
+            set: { write(key, $0) }
+        )
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
@@ -827,10 +834,7 @@ private struct ControlsScreen: View {
                 Spacer()
                 if isPending { ProgressView().controlSize(.small) }
             }
-            Picker(title, selection: Binding(
-                get: { control?.value ?? options.first!.value },
-                set: { write(key, $0) }
-            )) {
+            Picker(title, selection: selection) {
                 ForEach(options, id: \.label) { option in
                     Text(option.label).tag(option.value)
                 }
@@ -1241,7 +1245,7 @@ private struct SettingsGroup<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 0, content: content)
+        VStack(spacing: 0) { content }
             .background(AppColor.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }

@@ -54,27 +54,34 @@ struct AuraBlobs: View {
 
     private func blobs(_ t: Double) -> some View {
         GeometryReader { geometry in
-            let w = geometry.size.width
-            let h = geometry.size.height
-            let d = max(w, h)
+            let dimension = max(geometry.size.width, geometry.size.height)
             ZStack {
                 Self.base
-                ZStack {
-                    ForEach(Self.paths.indices, id: \.self) { index in
-                        let path = Self.paths[index]
-                        let diameter = d * path.size * 0.8
-                        Circle()
-                            .fill(theme.colors[(index * 2) % theme.colors.count])
-                            .frame(width: diameter, height: diameter)
-                            .position(x: w * (0.5 + 0.38 * sin(t * path.sx + path.ox)),
-                                      y: h * (0.5 + 0.38 * cos(t * path.sy + path.oy)))
-                    }
-                }
-                .opacity(0.6)
-                .blur(radius: d * 0.15)
+                driftingCircles(t: t, size: geometry.size, dimension: dimension)
+                    .opacity(0.6)
+                    .blur(radius: dimension * 0.15)
             }
             .drawingGroup()
         }
         .clipped()
+    }
+
+    private func driftingCircles(t: Double, size: CGSize, dimension: CGFloat) -> some View {
+        ZStack {
+            ForEach(Self.paths.indices, id: \.self) { index in
+                circle(index: index, t: t, size: size, dimension: dimension)
+            }
+        }
+    }
+
+    private func circle(index: Int, t: Double, size: CGSize, dimension: CGFloat) -> some View {
+        let path = Self.paths[index]
+        let diameter = dimension * path.size * 0.8
+        let x = size.width * (0.5 + 0.38 * sin(t * path.sx + path.ox))
+        let y = size.height * (0.5 + 0.38 * cos(t * path.sy + path.oy))
+        return Circle()
+            .fill(theme.colors[(index * 2) % theme.colors.count])
+            .frame(width: diameter, height: diameter)
+            .position(x: x, y: y)
     }
 }
