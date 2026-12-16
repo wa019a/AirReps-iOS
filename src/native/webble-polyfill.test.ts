@@ -109,7 +109,7 @@ describe("webble polyfill", () => {
     const { rx } = await connectedDevice();
     const seen: number[][] = [];
     rx.addEventListener("characteristicvaluechanged", (ev: Event) => {
-      const v = (ev.target as { value: DataView }).value;
+      const v = (ev.target as unknown as { value: DataView }).value;
       seen.push([...new Uint8Array(v.buffer, v.byteOffset, v.byteLength)]);
     });
     native().event({
