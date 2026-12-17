@@ -1163,6 +1163,9 @@ private struct LabScreen: View {
                         Task { await backend.clearLogs() }
                     }
                     .disabled(backend.snapshot?.logs.isEmpty ?? true)
+                    .labelStyle(.iconOnly)
+                    .frame(width: 44, height: 44)
+                    .background(AppColor.card, in: Circle())
                 }
             }
         }
@@ -1171,39 +1174,46 @@ private struct LabScreen: View {
     @ViewBuilder
     private func labList(snapshot: NativeSnapshot, logs: [NativeSnapshot.NativeLogLine]) -> some View {
         let yfy = snapshot.chipset == "yfy"
-        List {
-            Section(language.t("Tools")) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                SectionHeading("Tools")
+                SettingsGroup {
                 NavigationLink {
                     NvkeyInspectorScreen(snapshot: snapshot)
                 } label: {
-                    SettingsNavRow(title: "NVKEY Inspector", symbol: "memorychip", tint: AppColor.accent)
+                        LabToolRow(title: "NVKEY Inspector", symbol: "memorychip", tint: AppColor.accent)
                 }
                 .buttonStyle(.plain)
                 .disabled(!yfy)
+                SettingsDivider(leading: 58)
 
                 NavigationLink {
                     FlashDumpScreen(snapshot: snapshot)
                 } label: {
-                    SettingsNavRow(title: "Flash Dumper (read-only)", symbol: "internaldrive", tint: .green)
+                        LabToolRow(title: "Flash Dumper (read-only)", symbol: "internaldrive", tint: .green)
                 }
                 .buttonStyle(.plain)
                 .disabled(!yfy)
+                }
+                .padding(.horizontal, 18)
 
                 if !yfy, snapshot.connected {
                     Text(language.t("The Lab tools need a TigerBuilder / Airoha (YFY) connection."))
                         .font(.system(size: 12))
                         .foregroundStyle(AppColor.secondaryText)
+                        .padding(.horizontal, 38)
                 }
-            }
 
             if logs.isEmpty {
-                Section {
                     Text(language.t("No packets yet — connect your earbuds to see RACE traffic."))
                         .font(.system(size: 13))
                         .foregroundStyle(AppColor.secondaryText)
-                }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 38)
+                        .padding(.top, 8)
             } else {
-                Section(language.t("Packets")) {
+                SectionHeading("Packets")
+                SettingsGroup {
                     ForEach(logs.reversed()) { line in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 8) {
@@ -1220,14 +1230,20 @@ private struct LabScreen: View {
                                 .foregroundStyle(AppColor.secondaryText)
                                 .textSelection(.enabled)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
                     }
                 }
+                .padding(.horizontal, 18)
             }
         }
-        .listStyle(.insetGrouped)
+        }
+        .padding(.top, 18)
+        .padding(.bottom, 34)
         .scrollContentBackground(.hidden)
-        .listRowBackground(AppColor.card)
-        .listRowSeparatorTint(Color.white.opacity(0.12))
+        .scrollIndicators(.hidden)
+        .contentMargins(.bottom, 96, for: .scrollContent)
     }
 }
 
@@ -1455,6 +1471,35 @@ private struct SettingsNavRow: View {
         .padding(.leading, 20)
         .padding(.trailing, 18)
         .frame(height: 56)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct LabToolRow: View {
+    @EnvironmentObject private var language: LanguageStore
+    let title: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 28, height: 28)
+                .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 7))
+            Text(language.t(title))
+                .font(.system(size: 16))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.gray)
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 18)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
     }
 }
