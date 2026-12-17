@@ -125,4 +125,4 @@ AirReps Studio publishes versioned, tagged GitHub Releases (`v1.0.0`, `v1.1.0`, 
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Built by the AirReps community. Not affiliated with Apple, Airoha, FlyCC, StarFun, or BullSuper.
+GPL-3.0 — see [LICENSE](LICENSE). Includes code adapted from FlyEQ (GPL-3.0). Built by the AirReps community. Not affiliated with Apple, Airoha, FlyCC, StarFun, or BullSuper.
