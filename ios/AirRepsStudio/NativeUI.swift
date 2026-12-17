@@ -193,15 +193,11 @@ private struct ConnectScreen: View {
 
 private struct AppMark: View {
     var body: some View {
-        Image(systemName: "earbuds")
-            .font(.system(size: 44, weight: .medium))
-            .foregroundStyle(.white)
+        Image("studio-icon")
+            .resizable()
+            .scaledToFit()
             .frame(width: 96, height: 96)
-            .background(
-                LinearGradient(colors: [AppColor.accent, Color(red: 0.35, green: 0.25, blue: 0.85)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: AppColor.accent.opacity(0.5), radius: 24)
+            .shadow(color: .black.opacity(0.4), radius: 24)
     }
 }
 
