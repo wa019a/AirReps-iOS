@@ -1515,7 +1515,8 @@ private struct EqTab: View {
         placeholder("This earbud model has no parametric EQ editor. Use the EQ presets on the Controls tab.")
     }
 
-    /// Same top-aligned placement as the Identity tab's placeholder.
+    /// Same top-aligned placement as the Identity tab's placeholder: its ScrollView adds 12 pt and the
+    /// text adds 40 pt, so this ScrollView's text needs the full 52 pt.
     private func placeholder(_ text: String) -> some View {
         ScrollView {
             Text(language.t(text))
@@ -1524,7 +1525,7 @@ private struct EqTab: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 32)
-                .padding(.top, 24)
+                .padding(.top, 52)
         }
     }
 }
