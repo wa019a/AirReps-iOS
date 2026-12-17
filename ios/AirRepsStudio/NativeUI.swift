@@ -293,7 +293,9 @@ private struct DeviceScreen: View {
             .background(Color.black.ignoresSafeArea())
             .scrollIndicators(.hidden)
             .refreshable { await backend.refreshBattery() }
-            .navigationTitle(language.t("Studio"))
+            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+        .navigationTitle(language.t("Controls"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -692,6 +694,7 @@ private struct ControlsScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
+        .contentMargins(.bottom, 96, for: .scrollContent)
         .navigationTitle("Controls & Gestures")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -973,7 +976,9 @@ private struct IdentityScreen: View {
             }
             .background(Color.black.ignoresSafeArea())
             .scrollIndicators(.hidden)
-            .navigationTitle("Identity")
+            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+        .navigationTitle("Identity")
             .navigationBarTitleDisplayMode(.inline)
             .alert(editing?.title ?? "Edit", isPresented: Binding(
                 get: { editing != nil },
@@ -1020,13 +1025,13 @@ private struct IdentityScreen: View {
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(AppColor.warn)
-                    .padding(.horizontal, 30)
+                    .padding(.horizontal, 38)
             }
 
             Text("Writes are verified by reading the value back from the buds. The iPhone picks up the new name after reconnecting.")
                 .font(.system(size: 13))
                 .foregroundStyle(AppColor.headingText)
-                .padding(.horizontal, 30)
+                .padding(.horizontal, 38)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1044,8 +1049,8 @@ private struct IdentityScreen: View {
                 }
                 Text(value ?? "Not set")
                     .foregroundStyle(AppColor.secondaryText)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "square.and.pencil")
                     .font(.system(size: 13))
                     .foregroundStyle(AppColor.accent)
@@ -1053,7 +1058,7 @@ private struct IdentityScreen: View {
             .font(.system(size: 16))
             .padding(.leading, 20)
             .padding(.trailing, 18)
-            .frame(height: 52)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1099,7 +1104,9 @@ private struct LabScreen: View {
                 }
             }
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle("Lab")
+            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+        .navigationTitle("Advanced")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1262,7 +1269,7 @@ private struct SectionHeading: View {
             .font(.system(size: 13, weight: .semibold))
             .tracking(0.8)
             .foregroundStyle(AppColor.headingText)
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 38)
     }
 }
 
@@ -1358,9 +1365,6 @@ private struct SettingsNavRow: View {
                 .font(.system(size: 16))
                 .foregroundStyle(.white)
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.gray)
         }
         .padding(.leading, 20)
         .padding(.trailing, 18)
@@ -1450,7 +1454,9 @@ private struct EqTab: View {
                     placeholder("Connect your earbuds in Studio to edit EQ.")
                 }
             }
-            .navigationTitle("EQ")
+            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+        .navigationTitle("EQ")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -1486,15 +1492,16 @@ private struct FirmwareScreen: View {
                             SettingsGroup {
                                 SettingsValueRow(title: "Model", value: snapshot.modelName ?? "Not reported")
                                 SettingsDivider(leading: 23)
-                                SettingsValueRow(title: "Chipset", value: snapshot.chipset ?? "Not reported")
+                                SettingsValueRow(title: "Chipset", value: snapshot.chipLabel ?? snapshot.chipset ?? "Not reported")
                                 SettingsDivider(leading: 23)
                                 SettingsValueRow(title: "Firmware version", value: snapshot.firmware ?? "Not reported")
                             }
+                            .padding(.horizontal, 18)
                         }
                         Text("Firmware updates are only available in the web app for now. The iOS app does not write firmware.")
                             .font(.system(size: 13))
                             .foregroundStyle(AppColor.secondaryText)
-                            .padding(.horizontal, 24)
+                            .padding(.horizontal, 38)
                     } else {
                         Text("Connect your earbuds in Studio to see firmware details.")
                             .font(.system(size: 15))
@@ -1509,7 +1516,9 @@ private struct FirmwareScreen: View {
             }
             .background(Color.black.ignoresSafeArea())
             .scrollIndicators(.hidden)
-            .navigationTitle("Firmware")
+            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+        .navigationTitle("Firmware")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

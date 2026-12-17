@@ -113,6 +113,7 @@ struct EqEditorScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
+        .contentMargins(.bottom, 96, for: .scrollContent)
         .navigationTitle("Equalizer")
         .navigationBarTitleDisplayMode(.inline)
         .alert("Import EQ code", isPresented: $importPresented) {
