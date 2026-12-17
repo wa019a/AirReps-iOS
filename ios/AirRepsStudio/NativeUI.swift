@@ -1264,17 +1264,19 @@ private struct StatusHeader: View {
 
 private struct ErrorBanner: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     var body: some View {
         if let error = displayError {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(AppColor.warn)
-                Text(error)
+                Text(localizedError(error))
                     .font(.system(size: 13, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Button {
+                    backend.dismissedError = displayError
                     backend.lastError = nil
                 } label: {
                     Image(systemName: "xmark")
@@ -1282,6 +1284,7 @@ private struct ErrorBanner: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(AppColor.secondaryText)
+                .accessibilityLabel(language.t("Dismiss error"))
             }
             .padding(12)
             .background(AppColor.warn.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -1290,7 +1293,25 @@ private struct ErrorBanner: View {
     }
 
     private var displayError: String? {
-        backend.lastError ?? backend.snapshot?.connectError
+        let error = backend.lastError ?? backend.snapshot?.connectError
+        return error == backend.dismissedError ? nil : error
+    }
+
+    /// Connection errors arrive from the web transport in English. Translate the known timeout
+    /// message here so the banner follows the in-app language switch without changing the web app.
+    private func localizedError(_ message: String) -> String {
+        let timeoutPrefix = "BLE GATT connection timed out after "
+        if message.hasPrefix(timeoutPrefix) {
+            let tail = message.dropFirst(timeoutPrefix.count)
+            let seconds = Int(tail.prefix(while: { $0.isNumber })) ?? 15
+            let hintKey = "Put the earbuds in pairing mode (both buds in the case, lid open) or disconnect them in this device’s Bluetooth settings, then retry."
+            let hint = language.t(hintKey)
+            return language.format(
+                "BLE GATT connection timed out after %d s while waiting for the browser to connect (before Airoha service discovery). %@",
+                seconds, hint
+            )
+        }
+        return language.t(message)
     }
 }
 

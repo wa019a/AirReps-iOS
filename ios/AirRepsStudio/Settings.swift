@@ -280,6 +280,10 @@ enum L10n {
         "Retake Test …": "重新测试……",
         "A short test finds the pitches you hear less well and boosts them on top of this EQ.": "做一个简短的测试，找出你听得较差的音高，并在这条 EQ 之上补足它们。",
         "Boosts the pitches the test found you hear less well, on top of this curve.": "把测试发现你听得较差的音高，叠加在这条曲线之上。",
+        // Bridge connection errors arrive from the web transport in English; the banner translates them.
+        "BLE GATT connection timed out after %d s while waiting for the browser to connect (before Airoha service discovery). %@": "蓝牙 GATT 连接超时（%d 秒），浏览器未能连接（在进行 Airoha 服务发现之前）。%@",
+        "Put the earbuds in pairing mode (both buds in the case, lid open) or disconnect them in this device’s Bluetooth settings, then retry.": "请把耳机置于配对模式（两只耳机都放入充电盒、盒盖打开），或在此设备的蓝牙设置中断开耳机，然后重试。",
+        "Dismiss error": "关闭提示",
     ]
 }
 

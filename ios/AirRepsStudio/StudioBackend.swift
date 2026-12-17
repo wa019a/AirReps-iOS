@@ -177,7 +177,12 @@ struct NativeDumpProgress: Decodable {
 final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     @Published var snapshot: NativeSnapshot?
     @Published var isReady = false
-    @Published var lastError: String?
+    /// The error the user dismissed with the banner's X. Errors from the web bridge live in the
+    /// snapshot, so clearing `lastError` alone never hides them.
+    @Published var dismissedError: String?
+    @Published var lastError: String? {
+        didSet { if lastError != nil { dismissedError = nil } }
+    }
     /// Progress of a running flash dump (pagesRead/pagesTotal posted by the bridge).
     @Published var dumpProgress: NativeDumpProgress?
 
@@ -231,6 +236,8 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
                   let data = try? JSONSerialization.data(withJSONObject: payload),
                   let decoded = try? JSONDecoder().decode(NativeSnapshot.self, from: data) else { return }
             let wasConnected = snapshot?.connected == true
+            // A new bridge error should reappear even if the user dismissed the previous one.
+            if decoded.connectError != snapshot?.connectError { dismissedError = nil }
             snapshot = decoded
             // After a reconnect the buds play their stored slot; the Personal Tuning layer goes out again.
             if decoded.connected, !wasConnected {
