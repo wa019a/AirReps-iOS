@@ -145,7 +145,7 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
     }
 
     private func presentPicker(job: ScanJob, devices: [(UUID, String, Int)]) {
-        let alert = UIAlertController(title: "Choose a device", message: nil, preferredStyle: .actionSheet)
+        let alert = UIAlertController(title: L10n.t("Choose a device", language: L10n.current), message: nil, preferredStyle: .actionSheet)
         for (uuid, name, rssi) in devices {
             let title = name + "  (\(rssi) dBm)"
             alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
@@ -154,7 +154,7 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
                 self.resolve(job.id, ["id": uuid.uuidString, "name": name])
             })
         }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: L10n.t("Cancel", language: L10n.current), style: .cancel) { [weak self] _ in
             self?.reject(job.id, "User cancelled the device picker.", name: "NotFoundError")
         })
         topViewController()?.present(alert, animated: true)

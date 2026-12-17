@@ -5,6 +5,7 @@ import UIKit
 /// flash slots and share codes. YFY (Airoha) connections only.
 struct EqEditorScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
     let initial: NativeSnapshot.NativeEqEditor
     let currentPending: Bool
 
@@ -33,7 +34,7 @@ struct EqEditorScreen: View {
                     EqCurveView(gains: gains)
                         .frame(height: 120)
                     faderRow
-                    Text("32 Hz → 16 kHz · ±12 dB · applied live while you drag")
+                    Text(language.t("32 Hz → 16 kHz · ±12 dB · applied live while you drag"))
                         .font(.system(size: 12))
                         .foregroundStyle(AppColor.secondaryText)
                 }
@@ -41,7 +42,7 @@ struct EqEditorScreen: View {
                 .padding(.vertical, 8)
             }
 
-            Section("Presets") {
+            Section(language.t("Presets")) {
                 ForEach(initial.presets) { preset in
                     PresetRow(preset: preset,
                               selected: matches(preset.gains),
@@ -60,7 +61,7 @@ struct EqEditorScreen: View {
                         }
                     }
                 } label: {
-                    Label("Copy share code", systemImage: "doc.on.doc")
+                    Label(language.t("Copy share code"), systemImage: "doc.on.doc")
                         .font(.system(size: 16))
                         .frame(maxWidth: .infinity)
                 }
@@ -71,7 +72,7 @@ struct EqEditorScreen: View {
                     importError = nil
                     importPresented = true
                 } label: {
-                    Label("Import code…", systemImage: "square.and.arrow.down")
+                    Label(language.t("Import code…"), systemImage: "square.and.arrow.down")
                         .font(.system(size: 16))
                         .frame(maxWidth: .infinity)
                 }
@@ -79,8 +80,8 @@ struct EqEditorScreen: View {
             }
 
             Section {
-                Picker("Slot", selection: $slot) {
-                    ForEach(1...4, id: \.self) { Text("Slot \($0)").tag($0) }
+                Picker(language.t("Slot"), selection: $slot) {
+                    ForEach(1...4, id: \.self) { Text(language.format("Slot %d", $0)).tag($0) }
                 }
                 .pickerStyle(.segmented)
 
@@ -99,7 +100,7 @@ struct EqEditorScreen: View {
                         if currentPending {
                             ProgressView().controlSize(.small)
                         }
-                        Text(savedFlash ? "Saved to buds" : "Save to buds")
+                        Text(savedFlash ? language.t("Saved to buds") : language.t("Save to buds"))
                             .font(.system(size: 16, weight: .semibold))
                             .contentTransition(.opacity)
                         Spacer()
@@ -110,11 +111,11 @@ struct EqEditorScreen: View {
                 .foregroundStyle(.tint)
                 .disabled(currentPending)
 
-                Text("Writes the curve to flash NVKEY slot \(slot) on both buds and activates it — it survives reboots.")
+                Text(language.format("Writes the curve to flash NVKEY slot %d on both buds and activates it — it survives reboots.", slot))
                     .font(.system(size: 12))
                     .foregroundStyle(AppColor.secondaryText)
             } header: {
-                Text("Save to buds")
+                Text(language.t("Save to buds"))
             } footer: {
                 EmptyView()
             }
@@ -123,11 +124,11 @@ struct EqEditorScreen: View {
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("Equalizer")
+        .navigationTitle(language.t("Equalizer"))
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Import EQ code", isPresented: $importPresented) {
+        .alert(language.t("Import EQ code"), isPresented: $importPresented) {
             TextField("AIRREPS-EQ1:…", text: $importText)
-            Button("Import") {
+            Button(language.t("Import")) {
                 Task {
                     if let name = await backend.importEqShareCode(importText) {
                         curveName = name
@@ -137,9 +138,9 @@ struct EqEditorScreen: View {
                     }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(language.t("Cancel"), role: .cancel) {}
         } message: {
-            Text(importError ?? "Paste an AIRREPS-EQ1: code or AutoEQ / EqualizerAPO filters.")
+            Text(importError ?? language.t("Paste an AIRREPS-EQ1: code or AutoEQ / EqualizerAPO filters."))
         }
         // An import replaces both name and curve in the store.
         .onChange(of: initial.name) { _, newName in

@@ -63,6 +63,7 @@ struct NativeRootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(AppColor.accent)
+        .onChange(of: language.language) { _, _ in backend.syncLocale() }
     }
 }
 
@@ -87,13 +88,15 @@ private struct StudioScreen: View {
 
 /// Shown until the web backend posts its first snapshot.
 private struct LaunchScreen: View {
+    @EnvironmentObject private var language: LanguageStore
+
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "earbuds")
                 .font(.system(size: 40, weight: .medium))
                 .foregroundStyle(AppColor.accent)
                 .symbolEffect(.pulse)
-            Text("Starting Studio…")
+            Text(language.t("Starting Studio…"))
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(AppColor.secondaryText)
         }
@@ -385,6 +388,7 @@ private struct BatteryOverview: View {
 }
 
 private struct BatteryRing: View {
+    @EnvironmentObject private var language: LanguageStore
     let level: (percent: Int, charging: Bool)?
     let title: String
 
@@ -414,14 +418,15 @@ private struct BatteryRing: View {
                 .contentTransition(.numericText())
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(level.map { "\($0.percent)%" } ?? "Unknown")
+        .accessibilityLabel(language.t(title))
+        .accessibilityValue(level.map { "\($0.percent)%" } ?? language.t("Unknown"))
     }
 }
 
 /// Noise control: the four-way icon capsule with labels underneath.
 private struct NoiseControlSection: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
     let anc: NativeSnapshot.NativeAnc
     let pending: Bool
 
@@ -434,12 +439,12 @@ private struct NoiseControlSection: View {
     private var modes: [Mode] {
         var all = [
             Mode(id: "off", symbol: "ear", label: "Off"),
-            Mode(id: "transparency", symbol: "ear.and.waveform", label: "Trans-\nparency"),
+            Mode(id: "transparency", symbol: "ear.and.waveform", label: "Transparency"),
         ]
         if anc.adaptiveSupported {
             all.append(Mode(id: "adaptive", symbol: "waveform", label: "Adaptive"))
         }
-        all.append(Mode(id: "anc", symbol: "speaker.slash", label: "Noise\nCancellation"))
+        all.append(Mode(id: "anc", symbol: "speaker.slash", label: "Noise Cancellation"))
         return all
     }
 
@@ -471,7 +476,7 @@ private struct NoiseControlSection: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(pending)
-                        .accessibilityLabel(mode.label.replacingOccurrences(of: "\n", with: " "))
+                        .accessibilityLabel(language.t(mode.label))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
@@ -481,7 +486,7 @@ private struct NoiseControlSection: View {
 
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
-                        Text(mode.label)
+                        Text(language.t(mode.label))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
@@ -495,7 +500,7 @@ private struct NoiseControlSection: View {
             if pending {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Applying…")
+                    Text(language.t("Applying…"))
                         .font(.system(size: 13))
                         .foregroundStyle(AppColor.secondaryText)
                 }
@@ -653,6 +658,7 @@ private struct ActionsSection: View {
 /// Rows for unsupported keys never appear, mirroring the web's per-chipset gating.
 private struct ControlsScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
     let snapshot: NativeSnapshot
 
     /// Optimistic values between tap and the next snapshot arriving.
@@ -668,7 +674,7 @@ private struct ControlsScreen: View {
                         toggleRow(row)
                     }
                 } header: {
-                    Text("Features")
+                    Text(language.t("Features"))
                 } footer: {
                     if toggles.contains(where: { $0.key == "caseChime" }) {
                         caseChimeInstructions
@@ -677,9 +683,9 @@ private struct ControlsScreen: View {
             }
 
             if ancFilterControl != nil, snapshot.ancMode == "anc" {
-                Section("ANC Scene") {
+                Section(language.t("ANC Scene")) {
                     segmentedRow(key: "ancFilter",
-                                 title: "ANC filter",
+                                 title: language.t("ANC filter"),
                                  options: ancFilterOptions,
                                  symbol: "waveform.badge.magnifyingglass")
                 }
@@ -687,7 +693,7 @@ private struct ControlsScreen: View {
 
             let pickers = activePickers
             if !pickers.isEmpty {
-                Section("Gestures & Timing") {
+                Section(language.t("Gestures & Timing")) {
                     ForEach(pickers, id: \.key) { picker in
                         segmentedRow(key: picker.key,
                                      title: picker.title,
@@ -699,7 +705,7 @@ private struct ControlsScreen: View {
 
             let sliders = activeSliders
             if !sliders.isEmpty {
-                Section("Sensitivity") {
+                Section(language.t("Sensitivity")) {
                     ForEach(sliders, id: \.key) { slider in
                         sliderRow(slider)
                     }
@@ -708,7 +714,7 @@ private struct ControlsScreen: View {
 
             if toggles.isEmpty && pickers.isEmpty && sliders.isEmpty && ancFilterControl == nil {
                 Section {
-                    Text("No controls are writable on this chipset.")
+                    Text(language.t("No controls are writable on this chipset."))
                         .foregroundStyle(AppColor.secondaryText)
                 }
             }
@@ -717,7 +723,7 @@ private struct ControlsScreen: View {
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
         .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("Controls & Gestures")
+        .navigationTitle(language.t("Controls & Gestures"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -815,10 +821,10 @@ private struct ControlsScreen: View {
 
     private var caseChimeInstructions: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Instructions:")
-            Text("1. Place earbuds in the case, keep the case lid open and wait for the case light to turn off.")
-            Text("2. Flycc enables/disables the case sound control button.")
-            Text("3. Pull out earbuds while keeping the case lid open, wait for more than 2 seconds to re-enter the case, and wait for the case light to turn off before the setting takes effect.")
+            Text(language.t("Instructions:"))
+            Text(language.t("1. Place earbuds in the case, keep the case lid open and wait for the case light to turn off."))
+            Text(language.t("2. Flycc enables/disables the case sound control button."))
+            Text(language.t("3. Pull out earbuds while keeping the case lid open, wait for more than 2 seconds to re-enter the case, and wait for the case light to turn off before the setting takes effect."))
         }
         .font(.system(size: 13))
         .foregroundStyle(AppColor.secondaryText)
@@ -852,14 +858,14 @@ private struct ControlsScreen: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 26)
-            Text(model.title)
+            Text(language.t(model.title))
                 .font(.system(size: 16))
                 .foregroundStyle(.white)
             Spacer(minLength: 8)
             if isPending {
                 ProgressView().controlSize(.small)
             }
-            Toggle(model.title, isOn: Binding(
+            Toggle(language.t(model.title), isOn: Binding(
                 get: { control?.value.boolValue ?? false },
                 set: { write(model.key, .bool($0)) }
             ))
@@ -887,15 +893,15 @@ private struct ControlsScreen: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: 26)
-                Text(title)
+                Text(language.t(title))
                     .font(.system(size: 16))
                     .foregroundStyle(.white)
                 Spacer()
                 if isPending { ProgressView().controlSize(.small) }
             }
-            Picker(title, selection: selection) {
+            Picker(language.t(title), selection: selection) {
                 ForEach(options, id: \.label) { option in
-                    Text(option.label).tag(option.value)
+                    Text(language.t(option.label)).tag(option.value)
                 }
             }
             .pickerStyle(.segmented)
@@ -913,7 +919,7 @@ private struct ControlsScreen: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.white)
                     .frame(width: 26)
-                Text(model.title)
+                Text(language.t(model.title))
                     .font(.system(size: 16))
                     .foregroundStyle(.white)
                 Spacer()
@@ -972,6 +978,7 @@ private struct ControlsScreen: View {
 /// Device passport plus Bluetooth-name and serial edits with read-back verification.
 private struct IdentityScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     private enum Field: String, Identifiable {
         case btName, serialCase, serialLeft, serialRight
@@ -1000,7 +1007,7 @@ private struct IdentityScreen: View {
                         }
                         InfoSection(snapshot: snapshot)
                     } else {
-                        Text("Connect your earbuds in Studio to see identity details.")
+                        Text(language.t("Connect your earbuds in Studio to see identity details."))
                             .font(.system(size: 15))
                             .foregroundStyle(AppColor.secondaryText)
                             .multilineTextAlignment(.center)
@@ -1015,19 +1022,19 @@ private struct IdentityScreen: View {
             .scrollIndicators(.hidden)
             .contentMargins(.bottom, 96, for: .scrollContent)
             .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("Identity")
+        .navigationTitle(language.t("Identity"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert(editing?.title ?? "Edit", isPresented: Binding(
+            .alert(language.t(editing?.title ?? "Edit"), isPresented: Binding(
                 get: { editing != nil },
                 set: { if !$0 { editing = nil } }
             )) {
-                TextField(editing == .btName ? "New name" : "New serial", text: $draft)
-                Button("Save") { commitEdit() }
-                Button("Cancel", role: .cancel) {}
+                TextField(language.t(editing == .btName ? "New name" : "New serial"), text: $draft)
+                Button(language.t("Save")) { commitEdit() }
+                Button(language.t("Cancel"), role: .cancel) {}
             } message: {
                 Text(editing == .btName
-                     ? "1–32 UTF-8 bytes. Verified by read-back after writing."
-                     : "Printable ASCII only. Verified by read-back after writing.")
+                     ? language.t("1–32 UTF-8 bytes. Verified by read-back after writing.")
+                     : language.t("Printable ASCII only. Verified by read-back after writing."))
             }
         }
     }
@@ -1058,14 +1065,14 @@ private struct IdentityScreen: View {
             .padding(.horizontal, 18)
 
             if identity.nameMismatch {
-                Label("The buds report different names — edit the name to repair both copies.",
+                Label(language.t("The buds report different names — edit the name to repair both copies."),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(AppColor.warn)
                     .padding(.horizontal, 38)
             }
 
-            Text("Writes are verified by reading the value back from the buds. The iPhone picks up the new name after reconnecting.")
+            Text(language.t("Writes are verified by reading the value back from the buds. The iPhone picks up the new name after reconnecting."))
                 .font(.system(size: 13))
                 .foregroundStyle(AppColor.headingText)
                 .padding(.horizontal, 38)
@@ -1079,12 +1086,12 @@ private struct IdentityScreen: View {
             editing = field
         } label: {
             HStack(spacing: 12) {
-                Text(title).foregroundStyle(.white)
+                Text(language.t(title)).foregroundStyle(.white)
                 Spacer(minLength: 8)
                 if pending {
                     ProgressView().controlSize(.small)
                 }
-                Text(value ?? "Not set")
+                Text(language.t(value ?? "Not set"))
                     .foregroundStyle(AppColor.secondaryText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1122,6 +1129,7 @@ private struct IdentityScreen: View {
 
 private struct LabScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     private static let time: DateFormatter = {
         let formatter = DateFormatter()
@@ -1135,19 +1143,19 @@ private struct LabScreen: View {
                 if let snapshot = backend.snapshot {
                     labList(snapshot: snapshot, logs: snapshot.logs)
                 } else {
-                    ContentUnavailableView("Starting Studio…",
+                    ContentUnavailableView(language.t("Starting Studio…"),
                                            systemImage: "flask",
-                                           description: Text("The Lab tools wake up with the Studio backend."))
+                                           description: Text(language.t("The Lab tools wake up with the Studio backend.")))
                 }
             }
             .background(Color.black.ignoresSafeArea())
             .contentMargins(.bottom, 96, for: .scrollContent)
             .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("Advanced")
+        .navigationTitle(language.t("Advanced"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear", systemImage: "trash") {
+                    Button(language.t("Clear"), systemImage: "trash") {
                         Task { await backend.clearLogs() }
                     }
                     .disabled(backend.snapshot?.logs.isEmpty ?? true)
@@ -1160,7 +1168,7 @@ private struct LabScreen: View {
     private func labList(snapshot: NativeSnapshot, logs: [NativeSnapshot.NativeLogLine]) -> some View {
         let yfy = snapshot.chipset == "yfy"
         List {
-            Section("Tools") {
+            Section(language.t("Tools")) {
                 NavigationLink {
                     NvkeyInspectorScreen(snapshot: snapshot)
                 } label: {
@@ -1178,7 +1186,7 @@ private struct LabScreen: View {
                 .disabled(!yfy)
 
                 if !yfy, snapshot.connected {
-                    Text("The Lab tools need a TigerBuilder / Airoha (YFY) connection.")
+                    Text(language.t("The Lab tools need a TigerBuilder / Airoha (YFY) connection."))
                         .font(.system(size: 12))
                         .foregroundStyle(AppColor.secondaryText)
                 }
@@ -1186,12 +1194,12 @@ private struct LabScreen: View {
 
             if logs.isEmpty {
                 Section {
-                    Text("No packets yet — connect your earbuds to see RACE traffic.")
+                    Text(language.t("No packets yet — connect your earbuds to see RACE traffic."))
                         .font(.system(size: 13))
                         .foregroundStyle(AppColor.secondaryText)
                 }
             } else {
-                Section("Packets") {
+                Section(language.t("Packets")) {
                     ForEach(logs.reversed()) { line in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 8) {
@@ -1224,6 +1232,7 @@ private struct LabScreen: View {
 /// Earbuds icon, device name and a live connection dot.
 private struct StatusHeader: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     private var connecting: Bool { backend.snapshot?.connecting != nil }
 
@@ -1244,7 +1253,7 @@ private struct StatusHeader: View {
                     Circle()
                         .fill(connecting ? AppColor.warn : AppColor.good)
                         .frame(width: 6, height: 6)
-                    Text(connecting ? "Searching…" : "Connected")
+                    Text(language.t(connecting ? "Searching…" : "Connected"))
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(AppColor.secondaryText)
                 }
@@ -1257,7 +1266,7 @@ private struct StatusHeader: View {
     }
 
     private var deviceName: String {
-        backend.snapshot?.modelName ?? "AirReps earbuds"
+        backend.snapshot?.modelName ?? language.t("AirReps earbuds")
     }
 }
 
@@ -1321,14 +1330,15 @@ private struct SettingsGroup<Content: View>: View {
 }
 
 private struct SettingsValueRow: View {
+    @EnvironmentObject private var language: LanguageStore
     let title: String
     let value: String
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(title).foregroundStyle(.white)
+            Text(language.t(title)).foregroundStyle(.white)
             Spacer(minLength: 8)
-            Text(value)
+            Text(language.t(value))
                 .foregroundStyle(AppColor.secondaryText)
                 .multilineTextAlignment(.trailing)
         }
@@ -1340,6 +1350,7 @@ private struct SettingsValueRow: View {
 }
 
 private struct SettingsActionRow: View {
+    @EnvironmentObject private var language: LanguageStore
     let title: String
     let symbol: String?
     let tint: Color
@@ -1355,7 +1366,7 @@ private struct SettingsActionRow: View {
                         .frame(width: 28, height: 28)
                         .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 7))
                 }
-                Text(title)
+                Text(language.t(title))
                     .font(.system(size: 16))
                     .foregroundStyle(tint)
                 Spacer()
@@ -1387,6 +1398,7 @@ private struct SettingsDivider: View {
 
 /// Navigation row label: tinted symbol in a dark square, title, chevron.
 private struct SettingsNavRow: View {
+    @EnvironmentObject private var language: LanguageStore
     let title: String
     let symbol: String
     let tint: Color
@@ -1398,7 +1410,7 @@ private struct SettingsNavRow: View {
                 .foregroundStyle(tint)
                 .frame(width: 28, height: 28)
                 .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 7))
-            Text(title)
+            Text(language.t(title))
                 .font(.system(size: 16))
                 .foregroundStyle(.white)
             Spacer()
@@ -1479,6 +1491,7 @@ private struct ToastOverlay: View {
 /// The web EQ tab. Editing needs a connected YFY (Airoha) device, as in the web app.
 private struct EqTab: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     var body: some View {
         NavigationStack {
@@ -1493,7 +1506,7 @@ private struct EqTab: View {
             }
             .contentMargins(.bottom, 96, for: .scrollContent)
             .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("EQ")
+        .navigationTitle(language.t("EQ"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -1503,7 +1516,7 @@ private struct EqTab: View {
     }
 
     private func placeholder(_ text: String) -> some View {
-        Text(text)
+        Text(language.t(text))
             .font(.system(size: 15))
             .foregroundStyle(AppColor.secondaryText)
             .multilineTextAlignment(.center)
@@ -1518,6 +1531,7 @@ private struct EqTab: View {
 /// Shows what the buds report. Firmware flashing is not in the iOS app yet; the web app still does it.
 private struct FirmwareScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
 
     var body: some View {
         NavigationStack {
@@ -1535,12 +1549,12 @@ private struct FirmwareScreen: View {
                             }
                             .padding(.horizontal, 18)
                         }
-                        Text("Firmware updates are only available in the web app for now. The iOS app does not write firmware.")
+                        Text(language.t("Firmware updates are only available in the web app for now. The iOS app does not write firmware."))
                             .font(.system(size: 13))
                             .foregroundStyle(AppColor.secondaryText)
                             .padding(.horizontal, 38)
                     } else {
-                        Text("Connect your earbuds in Studio to see firmware details.")
+                        Text(language.t("Connect your earbuds in Studio to see firmware details."))
                             .font(.system(size: 15))
                             .foregroundStyle(AppColor.secondaryText)
                             .multilineTextAlignment(.center)
@@ -1555,7 +1569,7 @@ private struct FirmwareScreen: View {
             .scrollIndicators(.hidden)
             .contentMargins(.bottom, 96, for: .scrollContent)
             .contentMargins(.bottom, 96, for: .scrollContent)
-        .navigationTitle("Firmware")
+        .navigationTitle(language.t("Firmware"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }

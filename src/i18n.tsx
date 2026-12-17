@@ -3470,6 +3470,16 @@ export function I18nProvider({
     setLocale(locale === "en" ? "zh" : "en");
   }, [locale, setLocale]);
 
+  // The native shell drives this when its language toggle changes.
+  useEffect(() => {
+    const onLocale = (event: Event) => {
+      const next = (event as CustomEvent<{ locale?: string }>).detail?.locale;
+      if (next === "en" || next === "zh") setLocale(next);
+    };
+    window.addEventListener("airreps:locale", onLocale);
+    return () => window.removeEventListener("airreps:locale", onLocale);
+  }, [setLocale]);
+
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";

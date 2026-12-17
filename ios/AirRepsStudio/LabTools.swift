@@ -26,6 +26,7 @@ private func nvkeyHex(_ key: Int) -> String {
 
 struct NvkeyInspectorScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
     let snapshot: NativeSnapshot
 
     private struct QuickKey: Identifiable {
@@ -85,7 +86,7 @@ struct NvkeyInspectorScreen: View {
 
     var body: some View {
         List {
-            Section("Quick keys") {
+            Section(language.t("Quick keys")) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 86)), GridItem(.adaptive(minimum: 86)),
                                     GridItem(.adaptive(minimum: 86)), GridItem(.adaptive(minimum: 86))],
                           spacing: 8) {
@@ -98,7 +99,7 @@ struct NvkeyInspectorScreen: View {
                             VStack(spacing: 2) {
                                 Text(nvkeyHex(quick.id).replacingOccurrences(of: "0x", with: ""))
                                     .font(.system(size: 13, weight: .semibold))
-                                Text(quick.label)
+                                Text(language.t(quick.label))
                                     .font(.system(size: 10))
                                     .foregroundStyle(AppColor.secondaryText)
                             }
@@ -115,7 +116,7 @@ struct NvkeyInspectorScreen: View {
 
             Section {
                 HStack(spacing: 10) {
-                    TextField("NVKEY id", text: $keyText)
+                    TextField(language.t("NVKEY id"), text: $keyText)
                         .font(.system(size: 15, design: .monospaced))
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.characters)
@@ -128,7 +129,7 @@ struct NvkeyInspectorScreen: View {
                         if pending {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text("Read")
+                            Text(language.t("Read"))
                         }
                     }
                     .buttonStyle(.borderedProminent)
@@ -136,12 +137,12 @@ struct NvkeyInspectorScreen: View {
                 }
 
                 if let key, isIdentityNvkey(key) {
-                    Label("Identity key — a write here changes what iOS reads about the buds. Read before writing.",
+                    Label(language.t("Identity key — a write here changes what iOS reads about the buds. Read before writing."),
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(AppColor.warn)
                 } else if key == 0xF204 {
-                    Label("0xF204 switches the AAC codec. Off means the buds fall back to SBC.",
+                    Label(language.t("0xF204 switches the AAC codec. Off means the buds fall back to SBC."),
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(AppColor.warn)
@@ -167,10 +168,10 @@ struct NvkeyInspectorScreen: View {
                 }
             }
 
-            Section("Write") {
-                Picker("Format", selection: $useAscii) {
-                    Text("Hex").tag(false)
-                    Text("ASCII").tag(true)
+            Section(language.t("Write")) {
+                Picker(language.t("Format"), selection: $useAscii) {
+                    Text(language.t("Hex")).tag(false)
+                    Text(language.t("ASCII")).tag(true)
                 }
                 .pickerStyle(.segmented)
 
@@ -181,21 +182,21 @@ struct NvkeyInspectorScreen: View {
                     .onChange(of: edit) { _, _ in armed = false }
 
                 HStack {
-                    Toggle("Relay to partner", isOn: $relay)
+                    Toggle(language.t("Relay to partner"), isOn: $relay)
                         .font(.system(size: 14))
                     Spacer()
                 }
 
                 if identityGate.needsRead {
-                    Text("Read this identity key first — a blind write is dangerous.")
+                    Text(language.t("Read this identity key first — a blind write is dangerous."))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(AppColor.warn)
                 } else if identityGate.needsTyped {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("New value length differs from the stored one. Type the key id \(key.map(nvkeyHex) ?? "") to confirm.")
+                        Text(language.format("New value length differs from the stored one. Type the key id %@ to confirm.", key.map(nvkeyHex) ?? ""))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(AppColor.warn)
-                        TextField("Key id", text: $typedKey)
+                        TextField(language.t("Key id"), text: $typedKey)
                             .font(.system(size: 14, design: .monospaced))
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.characters)
@@ -209,8 +210,8 @@ struct NvkeyInspectorScreen: View {
                         Spacer()
                         if pending { ProgressView().controlSize(.small) }
                         Text(armed
-                             ? "Tap again to write \(key.map(nvkeyHex) ?? "")"
-                             : "Write")
+                             ? language.format("Tap again to write %@", key.map(nvkeyHex) ?? "")
+                             : language.t("Write"))
                         Spacer()
                     }
                     .frame(height: 34)
@@ -229,7 +230,7 @@ struct NvkeyInspectorScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle("NVKEY Inspector")
+        .navigationTitle(language.t("NVKEY Inspector"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { disarmTask?.cancel() }
     }
@@ -262,8 +263,8 @@ struct NvkeyInspectorScreen: View {
             let hex = bytes.map { String(format: "%02x", $0) }.joined(separator: " ")
             if let result = await backend.writeNvkey(key, hex: hex, relay: relay) {
                 outcome = result.ok
-                    ? "Wrote \(bytes.count) bytes to \(nvkeyHex(key)) · partner: \(partnerLabel(result.partner))"
-                    : "The buds rejected the write to \(nvkeyHex(key))."
+                    ? language.format("Wrote %d bytes to %@ · partner: %@", bytes.count, nvkeyHex(key), partnerLabel(result.partner))
+                    : language.format("The buds rejected the write to %@.", nvkeyHex(key))
                 await read()
             }
         }
@@ -271,12 +272,12 @@ struct NvkeyInspectorScreen: View {
 
     private func partnerLabel(_ partner: String) -> String {
         switch partner {
-        case "verified": "verified"
-        case "not-relayed": "primary only"
-        case "no-partner": "no partner"
-        case "mismatch": "mismatch"
-        case "unreadable": "unreadable"
-        default: "relay failed"
+        case "verified": language.t("verified")
+        case "not-relayed": language.t("primary only")
+        case "no-partner": language.t("no partner")
+        case "mismatch": language.t("mismatch")
+        case "unreadable": language.t("unreadable")
+        default: language.t("relay failed")
         }
     }
 }
@@ -286,6 +287,7 @@ struct NvkeyInspectorScreen: View {
 /// Read-only SPI flash dumper over RACE 0x0403; the result lands in a shareable file.
 struct FlashDumpScreen: View {
     @EnvironmentObject private var backend: StudioBackend
+    @EnvironmentObject private var language: LanguageStore
     let snapshot: NativeSnapshot
 
     @State private var presetId: String?
@@ -307,7 +309,7 @@ struct FlashDumpScreen: View {
                         ProgressView(value: progress.fraction)
                             .tint(AppColor.accent)
                         HStack {
-                            Text("Page \(progress.pagesRead ?? 0) of \(progress.pagesTotal ?? 0)")
+                            Text(language.format("Page %d of %d", progress.pagesRead ?? 0, progress.pagesTotal ?? 0))
                                 .font(.system(size: 12, weight: .medium))
                                 .monospacedDigit()
                             Spacer()
@@ -320,7 +322,7 @@ struct FlashDumpScreen: View {
                 }
             }
 
-            Section("Read-only presets") {
+            Section(language.t("Read-only presets")) {
                 ForEach(presets) { item in
                     Button {
                         presetId = item.id
@@ -356,7 +358,7 @@ struct FlashDumpScreen: View {
                             backend.dumpProgress = nil
                         }
                     } label: {
-                        Text("Cancel dump")
+                        Text(language.t("Cancel dump"))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -364,7 +366,7 @@ struct FlashDumpScreen: View {
                     Button {
                         start()
                     } label: {
-                        Text("Dump to file")
+                        Text(language.t("Dump to file"))
                             .font(.system(size: 16, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .frame(height: 34)
@@ -373,11 +375,11 @@ struct FlashDumpScreen: View {
                     .disabled(preset == nil)
 
                     if let seconds {
-                        Text("Finished in \(seconds)s.")
+                        Text(language.format("Finished in %ds.", seconds))
                             .font(.system(size: 12))
                             .foregroundStyle(AppColor.secondaryText)
                     }
-                    Label("Read-only: the dumper sends no flash writes, ever.",
+                    Label(language.t("Read-only: the dumper sends no flash writes, ever."),
                           systemImage: "checkmark.shield.fill")
                         .font(.system(size: 12))
                         .foregroundStyle(AppColor.good)
@@ -385,7 +387,7 @@ struct FlashDumpScreen: View {
 
                 if let dumpURL {
                     ShareLink(item: dumpURL, preview: SharePreview(dumpURL.lastPathComponent)) {
-                        Label("Share \(dumpURL.lastPathComponent)", systemImage: "square.and.arrow.up")
+                        Label(language.format("Share %@", dumpURL.lastPathComponent), systemImage: "square.and.arrow.up")
                             .font(.system(size: 15))
                     }
                 }
@@ -394,7 +396,7 @@ struct FlashDumpScreen: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle("Flash Dumper")
+        .navigationTitle(language.t("Flash Dumper"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

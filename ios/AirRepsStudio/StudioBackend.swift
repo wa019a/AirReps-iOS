@@ -225,6 +225,7 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
         switch type {
         case "ready":
             isReady = true
+            syncLocale()
         case "snapshot":
             guard let payload = dict["payload"],
                   let data = try? JSONSerialization.data(withJSONObject: payload),
@@ -240,13 +241,20 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
             if dict["ok"] as? Bool == true {
                 continuation.resume(returning: dict["value"])
             } else {
-                let message = dict["error"] as? String ?? "Studio command failed"
+                let message = dict["error"] as? String ?? L10n.t("Studio command failed", language: L10n.current)
                 continuation.resume(throwing: NSError(domain: "AirRepsStudio", code: 1,
                                                       userInfo: [NSLocalizedDescriptionKey: message]))
             }
         default:
             break
         }
+    }
+
+    /// Keep the hidden web backend on the same language as the native shell.
+    func syncLocale() {
+        let locale = L10n.current == .chinese ? "zh" : "en"
+        let script = "window.dispatchEvent(new CustomEvent('airreps:locale', { detail: { locale: '\(locale)' } }));"
+        webView.evaluateJavaScript(script) { _, _ in }
     }
 
     /// Call one of window.__airrepsNative's methods and await its result (nil for void actions).
