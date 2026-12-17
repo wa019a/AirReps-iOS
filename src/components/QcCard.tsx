@@ -78,19 +78,19 @@ async function renderQcCard(view: DeviceView, when: Date): Promise<HTMLCanvasEle
   ctx.fillStyle = "#0f0f10";
   ctx.fillRect(0, 0, W, H);
   const g1 = ctx.createRadialGradient(170, -40, 0, 170, -40, 640);
-  g1.addColorStop(0, "rgba(92,169,190,0.26)");
-  g1.addColorStop(1, "rgba(92,169,190,0)");
+  g1.addColorStop(0, "rgba(24,135,155,0.26)");
+  g1.addColorStop(1, "rgba(24,135,155,0)");
   ctx.fillStyle = g1;
   ctx.fillRect(0, 0, W, H);
   const g2 = ctx.createRadialGradient(1160, 740, 0, 1160, 740, 660);
-  g2.addColorStop(0, "rgba(236,100,93,0.22)");
-  g2.addColorStop(1, "rgba(236,100,93,0)");
+  g2.addColorStop(0, "rgba(248,74,50,0.22)");
+  g2.addColorStop(1, "rgba(248,74,50,0)");
   ctx.fillStyle = g2;
   ctx.fillRect(0, 0, W, H);
   // top brand hairline
   const hair = ctx.createLinearGradient(0, 0, W, 0);
-  hair.addColorStop(0, "rgba(92,169,190,0.9)");
-  hair.addColorStop(1, "rgba(236,100,93,0.9)");
+  hair.addColorStop(0, "rgba(24,135,155,0.9)");
+  hair.addColorStop(1, "rgba(248,74,50,0.9)");
   ctx.fillStyle = hair;
   ctx.fillRect(0, 0, W, 3);
   ctx.restore();
@@ -103,7 +103,7 @@ async function renderQcCard(view: DeviceView, when: Date): Promise<HTMLCanvasEle
   // Header: liquid-glass badge + wordmark
   if (logo) {
     ctx.save();
-    ctx.shadowColor = "rgba(236,100,93,0.35)";
+    ctx.shadowColor = "rgba(248,74,50,0.35)";
     ctx.shadowBlur = 24;
     ctx.shadowOffsetY = 6;
     ctx.drawImage(logo, 52, 44, 60, 60);
@@ -115,8 +115,8 @@ async function renderQcCard(view: DeviceView, when: Date): Promise<HTMLCanvasEle
   const air = "AirReps";
   const airW = ctx.measureText(air).width;
   const tg = ctx.createLinearGradient(128, 0, 128 + airW, 0);
-  tg.addColorStop(0, "#5ca9be");
-  tg.addColorStop(1, "#ec645d");
+  tg.addColorStop(0, "#18879b");
+  tg.addColorStop(1, "#f74833");
   ctx.fillStyle = tg;
   ctx.fillText(air, 128, 75);
   ctx.fillStyle = "#f3f2ef";

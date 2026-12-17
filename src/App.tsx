@@ -92,7 +92,7 @@ function Header() {
         >
           <BrandMark
             size={36}
-            className="drop-shadow-[0_4px_12px_rgba(236,100,93,0.28)]"
+            className="drop-shadow-[0_4px_12px_rgba(248,74,50,0.28)]"
           />
           <span className="text-[15.5px] font-semibold tracking-[-0.035em] whitespace-nowrap sm:text-[18px]">
             AirReps <span className="font-normal text-[#bababe]">Studio</span>

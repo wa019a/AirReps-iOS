@@ -1446,7 +1446,7 @@ export function HrFotaCard({
           <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-well px-3.5 py-3 text-[13px] text-ink-2">
             <input
               type="checkbox"
-              className="mt-0.5 size-4 flex-none accent-[#ec645d]"
+              className="mt-0.5 size-4 flex-none accent-[#f74833]"
               checked={ack}
               disabled={busy || packageLoading}
               onChange={(e) => {

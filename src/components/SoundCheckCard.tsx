@@ -271,7 +271,7 @@ export function SoundCheckCard({ bands, connected = false }: SoundCheckCardProps
                   className={cx(
                     "flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 transition-all cursor-pointer",
                     isPlaying
-                      ? "border-coral/60 bg-coral/15 text-ink shadow-[0_0_0_1px_rgba(236,100,93,0.2)]"
+                      ? "border-coral/60 bg-coral/15 text-ink shadow-[0_0_0_1px_rgba(248,74,50,0.2)]"
                       : "border-line-strong bg-raised/70 text-ink-2 hover:border-white/20 hover:bg-raised hover:text-ink",
                   )}
                 >
@@ -491,8 +491,8 @@ export function SoundCheckCard({ bands, connected = false }: SoundCheckCardProps
             >
               <defs>
                 <linearGradient id={gradId} x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0%" stopColor="#5ca9be" />
-                  <stop offset="100%" stopColor="#ec645d" />
+                  <stop offset="0%" stopColor="#18879b" />
+                  <stop offset="100%" stopColor="#f74833" />
                 </linearGradient>
               </defs>
 
@@ -513,8 +513,8 @@ export function SoundCheckCard({ bands, connected = false }: SoundCheckCardProps
               {/* Playhead marker */}
               {(snap.mode === "sweep" || snap.mode === "tone") && (
                 <g transform={`translate(${Math.max(5, Math.min(395, sweepPct * 400))}, 14)`}>
-                  <circle r={7} fill="#ec645d" opacity={0.25} />
-                  <circle r={4} fill="#f3f2ef" stroke="#ec645d" strokeWidth={1.75} />
+                  <circle r={7} fill="#f74833" opacity={0.25} />
+                  <circle r={4} fill="#f3f2ef" stroke="#f74833" strokeWidth={1.75} />
                 </g>
               )}
 

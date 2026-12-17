@@ -7,9 +7,11 @@
   --font-mono:
     "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --color-coral: #ec645d;
-  --color-coral-hover: #d94a41;
-  --color-teal: #5ca9be;
+  --color-coral: #f74833;
+  --color-coral-hover: #d83824;
+  /* A legibility lift of the icon's #18879B teal for small text on the dark canvas;
+     the brand gradient below keeps the exact sampled colour. */
+  --color-teal: #2e9cb0;
   --color-canvas: #151515;
   --color-surface: #1c1c1c;
   --color-raised: #232323;
@@ -26,11 +28,11 @@
   /* Chipset brand accents: TigerBuilder / Airoha = yellow, Huilian = blue, HR = teal. */
   --color-tb: #f5b942;
   --color-hl: #4ea1ff;
-  --color-hr: #5ca9be;
+  --color-hr: #18879b;
 }
 
 :root {
-  --brand-gradient: linear-gradient(120deg, #5ca9be, #ec645d);
+  --brand-gradient: linear-gradient(135deg, #18879b, #f74833);
   color-scheme: dark;
 }
 
@@ -59,12 +61,12 @@ body::before {
   background:
     radial-gradient(
       900px 520px at 8% -8%,
-      rgb(92 169 190 / 0.1),
+      rgb(24 135 155 / 0.1),
       transparent 60%
     ),
     radial-gradient(
       820px 520px at 96% -12%,
-      rgb(236 100 93 / 0.09),
+      rgb(248 74 50 / 0.09),
       transparent 60%
     );
 }
@@ -75,7 +77,7 @@ body::before {
 }
 
 ::selection {
-  background: rgb(236 100 93 / 0.35);
+  background: rgb(248 74 50 / 0.35);
 }
 
 :focus-visible {
@@ -185,7 +187,7 @@ body::before {
     color: #fff;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 6px 20px -8px rgb(236 100 93 / 0.7);
+      0 6px 20px -8px rgb(248 74 50 / 0.7);
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-coral-hover);
@@ -215,12 +217,12 @@ body::before {
     background: rgb(242 85 90 / 0.2);
   }
   .btn-teal {
-    background: rgb(92 169 190 / 0.14);
+    background: rgb(24 135 155 / 0.14);
     color: #8fd0e1;
-    border: 1px solid rgb(92 169 190 / 0.32);
+    border: 1px solid rgb(24 135 155 / 0.32);
   }
   .btn-teal:hover:not(:disabled) {
-    background: rgb(92 169 190 / 0.22);
+    background: rgb(24 135 155 / 0.22);
   }
   .icon-btn {
     display: inline-grid;
@@ -260,8 +262,8 @@ body::before {
   }
   .input:focus {
     outline: none;
-    border-color: rgb(92 169 190 / 0.7);
-    box-shadow: 0 0 0 3px rgb(92 169 190 / 0.16);
+    border-color: rgb(24 135 155 / 0.7);
+    box-shadow: 0 0 0 3px rgb(24 135 155 / 0.16);
   }
   .input[aria-invalid="true"] {
     border-color: rgb(242 85 90 / 0.7);
@@ -467,13 +469,13 @@ body::before {
   }
   .badge-teal {
     color: #9bd6e6;
-    border-color: rgb(92 169 190 / 0.32);
-    background: rgb(92 169 190 / 0.09);
+    border-color: rgb(24 135 155 / 0.32);
+    background: rgb(24 135 155 / 0.09);
   }
   .badge-coral {
     color: #f59a94;
-    border-color: rgb(236 100 93 / 0.32);
-    background: rgb(236 100 93 / 0.09);
+    border-color: rgb(248 74 50 / 0.32);
+    background: rgb(248 74 50 / 0.09);
   }
   /* Chipset badges */
   .badge-tb {
@@ -488,8 +490,8 @@ body::before {
   }
   .badge-hr {
     color: #9bd6e6;
-    border-color: rgb(92 169 190 / 0.32);
-    background: rgb(92 169 190 / 0.09);
+    border-color: rgb(24 135 155 / 0.32);
+    background: rgb(24 135 155 / 0.09);
   }
   .badge-rec {
     color: #fff;
@@ -497,7 +499,7 @@ body::before {
     background: var(--brand-gradient);
     background-origin: border-box;
     font-weight: 600;
-    box-shadow: 0 4px 14px -6px rgb(236 100 93 / 0.7);
+    box-shadow: 0 4px 14px -6px rgb(248 74 50 / 0.7);
   }
 
   /* Small rounded chipset logo (FlyCC / StarFun / BullSuper app icons). */
@@ -549,9 +551,9 @@ body::before {
   }
   .chime-pill[aria-pressed="true"] {
     color: #fff;
-    border-color: rgb(236 100 93 / 0.55);
-    background: rgb(236 100 93 / 0.14);
-    box-shadow: 0 0 0 0 rgb(236 100 93 / 0.45);
+    border-color: rgb(248 74 50 / 0.55);
+    background: rgb(248 74 50 / 0.14);
+    box-shadow: 0 0 0 0 rgb(248 74 50 / 0.45);
     animation: chime-pulse 1.3s ease-out infinite;
   }
   .chime-pill[aria-pressed="true"] .chime-pill-icon {
@@ -628,8 +630,8 @@ body::before {
     color: #f3d9a6;
   }
   .notice-info {
-    background: rgb(92 169 190 / 0.07);
-    border-color: rgb(92 169 190 / 0.22);
+    background: rgb(24 135 155 / 0.07);
+    border-color: rgb(24 135 155 / 0.22);
     color: #bfe3ed;
   }
   .notice-bad {
@@ -722,10 +724,10 @@ body::before {
 
 @keyframes chime-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(236 100 93 / 0.45);
+    box-shadow: 0 0 0 0 rgb(248 74 50 / 0.45);
   }
   100% {
-    box-shadow: 0 0 0 9px rgb(236 100 93 / 0);
+    box-shadow: 0 0 0 9px rgb(248 74 50 / 0);
   }
 }
 
@@ -899,7 +901,7 @@ body::before {
 
   .mobile-tab[aria-current="page"] .mobile-tab-icon {
     color: var(--color-coral);
-    background: rgb(236 100 93 / 0.14);
+    background: rgb(248 74 50 / 0.14);
   }
 
   .mobile-tab-locked {

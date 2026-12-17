@@ -7,11 +7,10 @@ import SwiftUI
 struct AuraTheme {
     let colors: [Color]
 
-    /// Teal to red, sampled from the app icon.
+    /// Diagonal teal-to-coral, sampled along the app icon's gradient.
     static let studio = AuraTheme(colors: [
-        Self.c(0x1B8FA3), Self.c(0xF2493A), Self.c(0x3DA3B0),
-        Self.c(0xE8604A), Self.c(0x2A7F95), Self.c(0xFF5A40),
-        Self.c(0x5FB5BF), Self.c(0xD9473A), Self.c(0x157C8F),
+        Self.c(0x18879B), Self.c(0xF84A32), Self.c(0x4C8493),
+        Self.c(0xEF4E3A), Self.c(0x9C7578),
     ])
 
     private static func c(_ hex: UInt32) -> Color {
@@ -45,7 +44,7 @@ struct AuraBlobs: View {
         }
     }
 
-    private static let base = Color(red: 0.07, green: 0.07, blue: 0.11)
+    private static let base = Color(red: 0.045, green: 0.065, blue: 0.07)
 
     /// Five blobs, each on its own slow Lissajous path.
     private static let paths: [(sx: Double, sy: Double, ox: Double, oy: Double, size: Double)] = [
@@ -81,7 +80,8 @@ struct AuraBlobs: View {
         let x = size.width * (0.5 + 0.38 * sin(t * path.sx + path.ox))
         let y = size.height * (0.5 + 0.38 * cos(t * path.sy + path.oy))
         return Circle()
-            .fill(theme.colors[(index * 2) % theme.colors.count])
+            // Every colour is used, so the coral as well as the teal reaches the canvas.
+            .fill(theme.colors[index % theme.colors.count])
             .frame(width: diameter, height: diameter)
             .position(x: x, y: y)
     }

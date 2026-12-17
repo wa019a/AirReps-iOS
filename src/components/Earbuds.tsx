@@ -114,7 +114,7 @@ export function ProductRender({
             className="absolute inset-0 -z-10 rounded-full"
             style={{
               background:
-                "radial-gradient(closest-side, rgb(255 255 255 / 0.15), rgb(92 169 190 / 0.10) 48%, rgb(236 100 93 / 0.05) 68%, transparent 100%)",
+                "radial-gradient(closest-side, rgb(255 255 255 / 0.15), rgb(24 135 155 / 0.10) 48%, rgb(248 74 50 / 0.05) 68%, transparent 100%)",
             }}
           />
           <span
@@ -261,7 +261,7 @@ export function HeroBuds({ src = BUD_IMAGES.pro3, size = 300 }: { src?: string; 
       <div
         aria-hidden
         className="absolute inset-[8%] rounded-full opacity-55 blur-3xl"
-        style={{ background: "linear-gradient(120deg, #5ca9be, #ec645d)" }}
+        style={{ background: "linear-gradient(135deg, #18879b, #f74833)" }}
       />
       <div aria-hidden className="absolute inset-[14%] rounded-full border border-white/10" />
       <div aria-hidden className="absolute inset-[2%] rounded-full border border-white/[0.04]" />

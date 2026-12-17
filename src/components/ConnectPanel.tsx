@@ -74,11 +74,11 @@ function StudioBackdrop() {
     >
       <defs>
         <linearGradient id="studio-spectrum" x1="0" y1="0" x2="1" y2="0">
-          <stop stopColor="#5ca9be" stopOpacity="0" />
-          <stop offset=".24" stopColor="#5ca9be" stopOpacity=".85" />
+          <stop stopColor="#18879b" stopOpacity="0" />
+          <stop offset=".24" stopColor="#18879b" stopOpacity=".85" />
           <stop offset=".52" stopColor="#9e92b8" stopOpacity=".65" />
-          <stop offset=".76" stopColor="#ec645d" stopOpacity=".85" />
-          <stop offset="1" stopColor="#ec645d" stopOpacity="0" />
+          <stop offset=".76" stopColor="#f74833" stopOpacity=".85" />
+          <stop offset="1" stopColor="#f74833" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g stroke="url(#studio-spectrum)" strokeWidth="1">

@@ -5,10 +5,16 @@ import SwiftUI
 // white primary text and thin battery rings.
 
 enum AppColor {
-    static let accent = Color(red: 0.20, green: 0.45, blue: 0.95)
+    /// The icon's palette: teal at the top left, coral at the bottom right. The byte values are sampled
+    /// from AirReps.icon so the shell and the icon stay in step.
+    private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
+        Color(red: red / 255, green: green / 255, blue: blue / 255)
+    }
+
+    static let accent = rgb(24, 135, 155)   // #18879B, the icon's teal
     static let good = Color(red: 0.16, green: 0.66, blue: 0.42)
     static let warn = Color(red: 0.93, green: 0.62, blue: 0.13)
-    static let low = Color(red: 0.88, green: 0.27, blue: 0.24)
+    static let low = rgb(248, 74, 50)       // #F84A32, the icon's coral
 
     static let card = Color(white: 0.115)
     static let capsule = Color(white: 0.17)
@@ -244,7 +250,7 @@ private struct DeviceScreen: View {
                                     } label: {
                                         SettingsNavRow(title: language.t("Controls & Gestures"),
                                                        symbol: "hand.tap.fill",
-                                                       tint: .blue)
+                                                       tint: AppColor.accent)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -626,7 +632,7 @@ private struct ActionsSection: View {
                     Task { await backend.refreshBattery() }
                 }
                 SettingsDivider()
-                SettingsActionRow(title: "Disconnect", symbol: nil, tint: .blue) {
+                SettingsActionRow(title: "Disconnect", symbol: nil, tint: AppColor.low) {
                     Task { await backend.disconnect() }
                 }
             }
@@ -1158,7 +1164,7 @@ private struct LabScreen: View {
                 NavigationLink {
                     NvkeyInspectorScreen(snapshot: snapshot)
                 } label: {
-                    SettingsNavRow(title: "NVKEY Inspector", symbol: "memorychip", tint: .blue)
+                    SettingsNavRow(title: "NVKEY Inspector", symbol: "memorychip", tint: AppColor.accent)
                 }
                 .buttonStyle(.plain)
                 .disabled(!yfy)

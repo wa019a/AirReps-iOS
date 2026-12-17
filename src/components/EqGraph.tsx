@@ -109,12 +109,12 @@ export function EqGraph({
         >
           <defs>
             <linearGradient id={`${gid}-stroke`} x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#5ca9be" />
-              <stop offset="1" stopColor="#ec645d" />
+              <stop offset="0" stopColor="#18879b" />
+              <stop offset="1" stopColor="#f74833" />
             </linearGradient>
             <linearGradient id={`${gid}-fill`} x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#5ca9be" stopOpacity="0.16" />
-              <stop offset="1" stopColor="#ec645d" stopOpacity="0.16" />
+              <stop offset="0" stopColor="#18879b" stopOpacity="0.16" />
+              <stop offset="1" stopColor="#f74833" stopOpacity="0.16" />
             </linearGradient>
           </defs>
 
@@ -193,12 +193,12 @@ export function EqGraph({
                 }}
               >
                 <circle cx={cx_} cy={cy} r={16} fill="transparent" />
-                {sel && <circle cx={cx_} cy={cy} r={12} fill="rgba(236,100,93,0.16)" />}
+                {sel && <circle cx={cx_} cy={cy} r={12} fill="rgba(248,74,50,0.16)" />}
                 <circle
                   cx={cx_}
                   cy={cy}
                   r={sel ? 7.5 : 6}
-                  fill={sel ? "#ec645d" : "#1c1c1c"}
+                  fill={sel ? "#f74833" : "#1c1c1c"}
                   stroke={sel ? "#fff" : "rgba(255,255,255,0.6)"}
                   strokeWidth={1.5}
                 />
@@ -244,8 +244,8 @@ export function MiniCurve({
     <svg width={width} height={height} className={className} aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0" x2="1">
-          <stop offset="0" stopColor="#5ca9be" />
-          <stop offset="1" stopColor="#ec645d" />
+          <stop offset="0" stopColor="#18879b" />
+          <stop offset="1" stopColor="#f74833" />
         </linearGradient>
       </defs>
       <line x1={0} x2={width} y1={height / 2} y2={height / 2} stroke="rgba(255,255,255,0.1)" />
@@ -330,11 +330,11 @@ export function VerticalFader({
         style={{
           top: `${top * 100}%`,
           height: `${h * 100}%`,
-          background: value >= 0 ? "#ec645d" : "#5ca9be",
+          background: value >= 0 ? "#f74833" : "#18879b",
         }}
       />
       <div
-        className="absolute left-1/2 h-[12px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-[5px] bg-[#f3f2ef] shadow-[0_2px_6px_rgba(0,0,0,0.55)] transition-shadow group-focus-visible:shadow-[0_0_0_3px_rgba(92,169,190,0.6)]"
+        className="absolute left-1/2 h-[12px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-[5px] bg-[#f3f2ef] shadow-[0_2px_6px_rgba(0,0,0,0.55)] transition-shadow group-focus-visible:shadow-[0_0_0_3px_rgba(24,135,155,0.6)]"
         style={{ top: `${pct * 100}%` }}
       >
         <div className="mx-auto mt-[5px] h-px w-3 bg-black/25" />
