@@ -171,6 +171,8 @@ enum L10n {
         "Settings backup works on TigerBuilder / Airoha (YFY) connections.": "设置备份仅支持 TigerBuilder / Airoha (YFY) 连接。",
         "Talking to the buds…": "正在与耳机通信…",
         "Backup captured. Use Share to save or send it.": "备份已生成，可通过分享保存或发送。",
+        "Backup export failed.": "备份导出失败。",
+        "Backup restore failed.": "备份恢复失败。",
         "Could not read the backup file.": "无法读取备份文件。",
         "Restored": "已恢复",
         "Unchanged": "未变化",
@@ -455,20 +457,28 @@ struct BackupScreen: View {
                             .foregroundStyle(AppColor.secondaryText)
                     }
                     Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        result = nil
                         export()
                     } label: {
                         Label(language.t("Export settings backup"), systemImage: "square.and.arrow.up")
                             .font(.system(size: 15))
                     }
+                    .buttonStyle(BackupActionButtonStyle())
                     .disabled(working)
+                    .listRowSeparatorLeading(0)
 
                     Button {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        result = nil
                         importing = true
                     } label: {
                         Label(language.t("Restore from backup…"), systemImage: "square.and.arrow.down")
                             .font(.system(size: 15))
                     }
+                    .buttonStyle(BackupActionButtonStyle())
                     .disabled(working)
+                    .listRowSeparatorLeading(0)
 
                     if let result {
                         Text(language.t(result))
@@ -501,7 +511,11 @@ struct BackupScreen: View {
         working = true
         Task {
             defer { working = false }
-            guard let json = await backend.exportSettingsBackup() else { return }
+            guard let json = await backend.exportSettingsBackup() else {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                result = "Backup export failed."
+                return
+            }
             let formatter = DateFormatter()
             formatter.dateFormat = "yyyyMMdd-HHmm"
             let url = FileManager.default.temporaryDirectory
@@ -509,6 +523,7 @@ struct BackupScreen: View {
             try? json.data(using: .utf8)?.write(to: url)
             exportURL = url
             result = "Backup captured. Use Share to save or send it."
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
     }
 
@@ -525,7 +540,22 @@ struct BackupScreen: View {
             defer { working = false }
             if let outcome = await backend.restoreSettingsBackup(json) {
                 self.result = "\(language.t("Restored")) \(outcome.restored) · \(language.t("Unchanged")) \(outcome.unchanged) · \(language.t("Skipped")) \(outcome.skipped)"
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } else {
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                self.result = "Backup restore failed."
             }
         }
+    }
+}
+
+private struct BackupActionButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 16)
+            .background(configuration.isPressed ? AppColor.accent.opacity(0.16) : Color.clear)
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
