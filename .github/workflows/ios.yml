@@ -80,22 +80,35 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           APP=$(find build-sim/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "AirRepsStudio.app" -print -quit)
           xcrun simctl install "$UDID" "$APP"
-          OUT=$(xcrun simctl launch "$UDID" com.airreps.studio)
-          echo "launched: $OUT"
-          PID=$(echo "$OUT" | sed -E 's/.*: ([0-9]+)/\1/')
-          sleep 12
-          if kill -0 "$PID" 2>/dev/null; then
-            echo "smoke test PASSED: app process alive 12s after launch"
+          # --console streams the app's stdout/stderr and blocks until it exits.
+          xcrun simctl launch --console "$UDID" com.airreps.studio > app-console.log 2>&1 &
+          sleep 15
+          if pgrep -f "AirRepsStudio.app/AirRepsStudio" > /dev/null; then
+            echo "smoke test PASSED: app process alive 15s after launch"
+            echo "----- app console (first 50 lines) -----"
+            head -50 app-console.log || true
             xcrun simctl terminate "$UDID" com.airreps.studio 2>/dev/null || true
           else
             echo "::error::app process died on launch"
-            CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/AirRepsStudio*.ips 2>/dev/null | head -1)
+            echo "----- app console -----"
+            cat app-console.log || true
+            echo "----- end app console -----"
+            # Crash reports are written asynchronously; poll briefly for one.
+            CRASH=""
+            for i in 1 2 3 4 5 6; do
+              CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1)
+              [ -n "$CRASH" ] && break
+              sleep 5
+            done
             if [ -n "$CRASH" ]; then
               echo "----- crash report: $CRASH -----"
               cat "$CRASH"
               echo "----- end crash report -----"
             else
-              echo "no .ips crash report found in DiagnosticReports"
+              echo "no .ips crash report found; unified log instead:"
+              xcrun simctl spawn "$UDID" log show --last 5m \
+                --predicate 'processImagePath CONTAINS "AirRepsStudio"' \
+                --style compact 2>/dev/null | tail -150 || true
             fi
             exit 1
           fi
