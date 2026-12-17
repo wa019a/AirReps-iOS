@@ -294,16 +294,15 @@ private struct DeviceScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 14) {
-                        Button {
-                            modelsOpen = true
-                        } label: {
-                            Image(systemName: "square.grid.2x2")
-                                .font(.system(size: 15, weight: .medium))
-                        }
-                        .accessibilityLabel(language.t("Compatible models"))
-                        LanguageMenu()
+                    Button {
+                        modelsOpen = true
+                    } label: {
+                        Image(systemName: "square.grid.2x2")
                     }
+                    .accessibilityLabel(language.t("Compatible models"))
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    LanguageMenu()
                 }
             }
         }

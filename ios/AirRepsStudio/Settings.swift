@@ -258,7 +258,6 @@ struct LanguageMenu: View {
             }
         } label: {
             Image(systemName: "globe")
-                .font(.system(size: 15, weight: .medium))
         }
     }
 }
