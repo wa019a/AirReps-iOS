@@ -182,17 +182,16 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     @Published var dumpProgress: NativeDumpProgress?
 
     private let webView: WKWebView
-    private let ble = BleBridge()
+    private let ble: BleBridge
     private var pendingCalls: [Int: CheckedContinuation<Any?, Error>] = [:]
     private var sequence = 0
 
     override init() {
-        super.init()
-
+        // Phase 1: build everything that does not touch `self`.
         let config = WKWebViewConfiguration()
         let scripts = WKUserContentController()
+        let ble = BleBridge()
         scripts.add(ble, name: "ble")
-        scripts.add(self, name: "nativeUI")
         if let url = Bundle.main.url(forResource: "webble-polyfill", withExtension: "js"),
            let source = try? String(contentsOf: url, encoding: .utf8) {
             scripts.addUserScript(WKUserScript(source: source,
@@ -204,7 +203,13 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.isInspectable = true
-        webView = view
+
+        self.webView = view
+        self.ble = ble
+        super.init()
+
+        // Phase 2: handlers that capture `self`, then load.
+        scripts.add(self, name: "nativeUI")
         ble.attach(webView: view)
         view.load(URLRequest(url: URL(string: "\(StudioSchemeHandler.scheme)://studio/index.html")!))
     }
@@ -279,6 +284,7 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
                 }
             }
         }
+        return ()
     }
 
     func connect(_ kind: String) async {
