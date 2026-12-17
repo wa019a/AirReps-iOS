@@ -483,7 +483,7 @@ private struct NoiseControlSection: View {
                         .font(.system(size: 13))
                         .foregroundStyle(AppColor.secondaryText)
                 }
-                .padding(.horizontal, 40)
+                .padding(.horizontal, 38)
             }
         }
     }
@@ -528,7 +528,7 @@ private struct EqPresetSection: View {
                         }
                         .padding(.leading, 20)
                         .padding(.trailing, 18)
-                        .frame(height: 52)
+                        .frame(minHeight: 52)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
