@@ -1425,10 +1425,15 @@ private struct SettingsNavRow: View {
 /// Web toasts rendered as bottom cards, FlyEQ undo-toast style.
 private struct ToastOverlay: View {
     @EnvironmentObject private var backend: StudioBackend
+    /// Hidden at once on tap, so the X responds even if the bridge reply is slow.
+    @State private var dismissedToasts: Set<Int> = []
+    private var visibleToasts: [StudioBackend.NativeToast] {
+        (backend.snapshot?.toasts ?? []).filter { !dismissedToasts.contains($0.id) }
+    }
 
     var body: some View {
         VStack(spacing: 8) {
-            ForEach(backend.snapshot?.toasts ?? []) { toast in
+            ForEach(visibleToasts) { toast in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: symbol(for: toast.tone))
                         .foregroundStyle(color(for: toast.tone))
@@ -1445,13 +1450,16 @@ private struct ToastOverlay: View {
                     }
                     Spacer(minLength: 0)
                     Button {
+                        _ = dismissedToasts.insert(toast.id)
                         Task { await backend.dismissToast(toast.id) }
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(AppColor.secondaryText)
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.plain)
                 }
                 .padding(14)
                 .background(AppColor.card.opacity(0.98), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -1463,7 +1471,7 @@ private struct ToastOverlay: View {
             }
         }
         .padding(.horizontal, 16)
-        .animation(.smooth, value: backend.snapshot?.toasts.count)
+        .animation(.smooth, value: visibleToasts.count)
     }
 
     private func symbol(for tone: String) -> String {
