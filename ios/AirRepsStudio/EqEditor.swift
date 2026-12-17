@@ -151,23 +151,23 @@ struct EqEditorScreen: View {
 
     @State private var slot = 1
 
+    /// All bands fit the width at once: each column takes an equal share, no scrolling.
     private var faderRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(initial.bands.indices, id: \.self) { index in
-                    FaderColumn(
-                        frequency: initial.bands[index].freq,
-                        gain: Binding(
-                            get: { gains[index] },
-                            set: { gains[index] = $0 }
-                        ),
-                        onCommit: { Task { await backend.setEqBands(gains) } }
-                    )
-                }
+        HStack(spacing: 0) {
+            ForEach(initial.bands.indices, id: \.self) { index in
+                FaderColumn(
+                    frequency: initial.bands[index].freq,
+                    gain: Binding(
+                        get: { gains[index] },
+                        set: { gains[index] = $0 }
+                    ),
+                    onCommit: { Task { await backend.setEqBands(gains) } }
+                )
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 62)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 62)
     }
 
     private func matches(_ presetGains: [Double]) -> Bool {
