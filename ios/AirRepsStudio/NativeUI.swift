@@ -1426,7 +1426,7 @@ private struct ToastOverlay: View {
     @EnvironmentObject private var backend: StudioBackend
     /// Hidden at once on tap, so the X responds even if the bridge reply is slow.
     @State private var dismissedToasts: Set<Int> = []
-    private var visibleToasts: [StudioBackend.NativeToast] {
+    private var visibleToasts: [NativeSnapshot.NativeToast] {
         (backend.snapshot?.toasts ?? []).filter { !dismissedToasts.contains($0.id) }
     }
 
