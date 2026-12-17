@@ -1336,11 +1336,11 @@ private struct SectionHeading: View {
     }
 
     var body: some View {
-        Text(language.t(text).uppercased())
-            .font(.system(size: 13, weight: .semibold))
-            .tracking(0.8)
+        Text(language.t(text))
+            .font(.system(size: 14, weight: .semibold))
+            .tracking(0.1)
             .foregroundStyle(AppColor.headingText)
-            .padding(.horizontal, 38)
+            .padding(.horizontal, 20)
     }
 }
 
