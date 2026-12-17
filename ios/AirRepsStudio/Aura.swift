@@ -7,10 +7,11 @@ import SwiftUI
 struct AuraTheme {
     let colors: [Color]
 
+    /// Teal to red, sampled from the app icon.
     static let studio = AuraTheme(colors: [
-        Self.c(0x3A7BFF), Self.c(0x6A5CFF), Self.c(0x9B5CFF),
-        Self.c(0x2EC5FF), Self.c(0x5E8BFF), Self.c(0xC55CFF),
-        Self.c(0x29E0C0), Self.c(0x4D7CFF), Self.c(0xFF6FD8),
+        Self.c(0x1B8FA3), Self.c(0xF2493A), Self.c(0x3DA3B0),
+        Self.c(0xE8604A), Self.c(0x2A7F95), Self.c(0xFF5A40),
+        Self.c(0x5FB5BF), Self.c(0xD9473A), Self.c(0x157C8F),
     ])
 
     private static func c(_ hex: UInt32) -> Color {
