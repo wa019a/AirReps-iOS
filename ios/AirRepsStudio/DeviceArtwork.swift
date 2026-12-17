@@ -26,3 +26,13 @@ enum DeviceArtwork {
         return nil
     }
 }
+
+extension DeviceArtwork {
+    /// SF Symbol for the connected model: AirPods Max, AirPods Pro, or plain AirPods.
+    static func headerSymbol(_ name: String?) -> String {
+        let n = name?.lowercased() ?? ""
+        if n.contains("max") { return "airpods.max" }
+        if n.contains("pro") { return "airpods.pro" }
+        return "airpods"
+    }
+}

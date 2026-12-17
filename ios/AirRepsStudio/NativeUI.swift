@@ -1238,7 +1238,7 @@ private struct StatusHeader: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "earbuds")
+            Image(systemName: DeviceArtwork.headerSymbol(backend.snapshot?.modelName))
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(connecting ? AppColor.secondaryText : AppColor.accent)
                 .symbolEffect(.pulse, isActive: connecting)
