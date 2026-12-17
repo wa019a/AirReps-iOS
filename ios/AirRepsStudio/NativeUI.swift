@@ -329,7 +329,7 @@ private struct BatteryOverview: View {
                         Image(art.bud)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: art.isHeadset ? 120 : 96, height: art.isHeadset ? 80 : 64)
+                            .frame(height: art.isHeadset ? 80 : 64)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "earbud.left")
@@ -352,7 +352,7 @@ private struct BatteryOverview: View {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 96, height: 64)
+                        .frame(height: 64)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
