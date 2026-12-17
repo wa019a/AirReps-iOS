@@ -209,7 +209,10 @@ final class HearingTest: ObservableObject {
     func pause() { if hold == .none { hold = .user } }
 
     func resume() {
-        if hold == .noise { backend.setAncMode("anc"); return }  // continues by itself once the buds report it
+        if hold == .noise {
+            Task { await backend.setAncMode("anc") }
+            return  // continues by itself once the buds report it
+        }
         if hold == .user || hold == .ear || (hold == .volume && SystemVolume.isOnTarget)
             || (hold == .output && SystemVolume.isBluetoothOutput) {
             hold = .none
