@@ -221,7 +221,7 @@ private struct DeviceScreen: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: 20) {
                     StatusHeader()
 
                     BatteryOverview(snapshot: snapshot)
@@ -312,14 +312,14 @@ private struct BatteryOverview: View {
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
-        HStack(alignment: .top, spacing: 46) {
+        HStack(alignment: .top, spacing: 62) {
             VStack(spacing: 10) {
                 Group {
                     if let art {
                         Image(art.bud)
                             .resizable()
                             .scaledToFit()
-                            .frame(height: art.isHeadset ? 80 : 64)
+                            .frame(height: art.isHeadset ? 88 : 86)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "airpods.pro")
@@ -334,32 +334,32 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(width: 104, height: 80)
+                .frame(width: 108, height: 92)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
-            .frame(width: 104)
+            .frame(width: 108)
             if let caseName = art?.caseImage {
                 VStack(spacing: 10) {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 104, height: 80)
+                        .frame(width: 132, height: 92)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: 104)
+                .frame(width: 132)
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
-                        .frame(width: 104, height: 80)
+                        .frame(width: 108, height: 92)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: 104)
+                .frame(width: 108)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 26)
+        .padding(.top, 18)
     }
 
     private var budLevel: (percent: Int, charging: Bool)? {
@@ -405,10 +405,10 @@ private struct BatteryRing: View {
                         .background(AppColor.card, in: Circle())
                 }
             }
-            .frame(width: 42, height: 42)
+            .frame(width: 48, height: 48)
             .animation(.smooth, value: level?.percent)
             Text(level.map { "\($0.percent)%" } ?? "–")
-                .font(.system(size: 17))
+                .font(.system(size: 16))
                 .foregroundStyle(AppColor.secondaryText)
                 .contentTransition(.numericText())
         }
@@ -461,7 +461,7 @@ private struct NoiseControlSection: View {
                                 .frame(width: 28, height: 28)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 58)
+                            .frame(height: 64)
                                 .background {
                                     if selected {
                                         Capsule().fill(Color.black).padding(3)
@@ -483,7 +483,7 @@ private struct NoiseControlSection: View {
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
                         Text(language.t(mode.label))
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -545,7 +545,7 @@ private struct EqPresetSection: View {
                         }
                         .padding(.leading, 20)
                         .padding(.trailing, 18)
-                        .frame(minHeight: 52)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
