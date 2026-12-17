@@ -1370,7 +1370,10 @@ private struct SettingsActionRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            action()
+        } label: {
             HStack(spacing: 16) {
                 if let symbol {
                     Image(systemName: symbol)
@@ -1394,18 +1397,27 @@ private struct SettingsActionRow: View {
             .frame(height: 56)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NativePressFeedbackButtonStyle())
     }
 }
 
 private struct SettingsDivider: View {
-    var leading: CGFloat = 64
+    var leading: CGFloat = 20
 
     var body: some View {
         Rectangle()
             .fill(Color.white.opacity(0.12))
             .frame(height: 0.5)
             .padding(.leading, leading)
+    }
+}
+
+private struct NativePressFeedbackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? AppColor.accent.opacity(0.12) : Color.clear)
+            .scaleEffect(configuration.isPressed ? 0.992 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

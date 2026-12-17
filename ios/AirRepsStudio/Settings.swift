@@ -85,6 +85,7 @@ enum L10n {
         "Equalizer": "均衡器",
         "Presets": "预设",
         "Copy share code": "复制分享码",
+        "Copied": "已复制",
         "Import code…": "导入代码…",
         "Slot": "槽位",
         "Slot %d": "槽位 %d",

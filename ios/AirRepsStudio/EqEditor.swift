@@ -15,6 +15,7 @@ struct EqEditorScreen: View {
     @State private var importText = ""
     @State private var importError: String?
     @State private var savedFlash = false
+    @State private var copiedFlash = false
     /// The stored Personal Tuning result, if one exists. Refreshed on return from the hearing test.
     @State private var tuning: TuningProfile?
 
@@ -63,25 +64,38 @@ struct EqEditorScreen: View {
                     Task {
                         if let code = await backend.exportEqShareCode() {
                             UIPasteboard.general.string = code
+                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            withAnimation(.smooth) { copiedFlash = true }
+                            try? await Task.sleep(nanoseconds: 1_500_000_000)
+                            withAnimation(.smooth) { copiedFlash = false }
+                        } else {
+                            UINotificationFeedbackGenerator().notificationOccurred(.error)
                         }
                     }
                 } label: {
-                    Label(language.t("Copy share code"), systemImage: "doc.on.doc")
+                    Label(copiedFlash ? language.t("Copied") : language.t("Copy share code"),
+                          systemImage: copiedFlash ? "checkmark" : "doc.on.doc")
                         .font(.system(size: 16))
                         .frame(maxWidth: .infinity)
+                        .contentTransition(.opacity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressFeedbackButtonStyle())
+                .listRowSeparatorLeading(0)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
 
                 Button {
                     importText = ""
                     importError = nil
                     importPresented = true
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 } label: {
                     Label(language.t("Import code…"), systemImage: "square.and.arrow.down")
                         .font(.system(size: 16))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressFeedbackButtonStyle())
+                .listRowSeparatorLeading(0)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             }
 
             Section {
@@ -112,9 +126,11 @@ struct EqEditorScreen: View {
                     }
                     .frame(height: 34)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressFeedbackButtonStyle())
                 .foregroundStyle(.tint)
                 .disabled(currentPending)
+                .listRowSeparatorLeading(0)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
 
                 Text(language.format("Writes the curve to flash NVKEY slot %d on both buds and activates it — it survives reboots.", slot))
                     .font(.system(size: 12))
@@ -275,6 +291,21 @@ struct EqEditorScreen: View {
     }
 }
 
+/// Visible press state plus a restrained scale: plain `.plain` buttons look dead on iOS.
+private struct PressFeedbackButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(
+                (configuration.isPressed ? AppColor.accent.opacity(0.16) : Color.clear),
+                in: Rectangle()
+            )
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 /// One curated-preset row: checkmark, name, short description.
 private struct PresetRow: View {
     let preset: NativeSnapshot.NativeEqEditor.Preset
@@ -282,7 +313,10 @@ private struct PresetRow: View {
     let onSelect: () -> Void
 
     var body: some View {
-        Button(action: onSelect) {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            onSelect()
+        } label: {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark")
                     .font(.system(size: 12, weight: .bold))
@@ -299,7 +333,9 @@ private struct PresetRow: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressFeedbackButtonStyle())
+        .listRowSeparatorLeading(0)
+        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
     }
 }
 
