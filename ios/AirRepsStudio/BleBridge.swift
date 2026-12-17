@@ -174,6 +174,13 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         connectJobs[deviceId] = ConnectJob(requestId: requestId)
         p.delegate = self
         central.connect(p, options: nil)
+        // Without this, a bud that never answers leaves the page stuck on "Searching…".
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, self.connectJobs[deviceId]?.requestId == requestId else { return }
+            self.connectJobs[deviceId] = nil
+            self.central.cancelPeripheralConnection(p)
+            self.reject(requestId, "Timed out connecting to the earbuds. Keep them close and try again.", name: "TimeoutError")
+        }
     }
 
     private func discoverAfterConnect(_ p: CBPeripheral) {
@@ -219,6 +226,12 @@ final class BleBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         let op = queue.removeFirst()
         queues[uuid] = queue
         inFlight[uuid] = op
+        // Each GATT step must answer in time; otherwise the JS promise never settles.
+        let requestId = op.requestId
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self, self.inFlight[uuid]?.requestId == requestId else { return }
+            self.finish(uuid, error: "The earbuds did not answer in time.", name: "TimeoutError")
+        }
         guard let p = peripherals[uuid], p.state == .connected,
               let chr = findCharacteristic(p, service: op.serviceUUID, characteristic: op.charUUID) else {
             return finish(uuid, error: "characteristic not available", name: "NetworkError")

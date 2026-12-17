@@ -34,15 +34,23 @@ struct NativeRootView: View {
             StudioScreen(modelsOpen: $modelsOpen)
                 .environmentObject(backend)
                 .environmentObject(language)
-                .tabItem { Label(language.t("Studio"), systemImage: "waveform.path.ecg") }
+                .tabItem { Label(language.t("Controls"), systemImage: "slider.horizontal.3") }
+            EqTab()
+                .environmentObject(backend)
+                .environmentObject(language)
+                .tabItem { Label(language.t("EQ"), systemImage: "slider.vertical.3") }
             IdentityScreen()
                 .environmentObject(backend)
                 .environmentObject(language)
-                .tabItem { Label(language.t("Identity"), systemImage: "fingerprint") }
+                .tabItem { Label(language.t("Identity"), systemImage: "touchid") }
+            FirmwareScreen()
+                .environmentObject(backend)
+                .environmentObject(language)
+                .tabItem { Label(language.t("Firmware"), systemImage: "arrow.down.app") }
             LabScreen()
                 .environmentObject(backend)
                 .environmentObject(language)
-                .tabItem { Label(language.t("Lab"), systemImage: "flask") }
+                .tabItem { Label(language.t("Advanced"), systemImage: "flask") }
         }
         .environmentObject(backend)
         .environmentObject(language)
@@ -955,7 +963,9 @@ private struct IdentityScreen: View {
                         Text("Connect your earbuds in Studio to see identity details.")
                             .font(.system(size: 15))
                             .foregroundStyle(AppColor.secondaryText)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 32)
                             .padding(.top, 40)
                     }
                 }
@@ -1418,6 +1428,89 @@ private struct ToastOverlay: View {
         case "error": AppColor.low
         case "warning": AppColor.warn
         default: AppColor.accent
+        }
+    }
+}
+
+
+// MARK: - EQ tab
+
+/// The web EQ tab. Editing needs a connected YFY (Airoha) device, as in the web app.
+private struct EqTab: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let snapshot = backend.snapshot, snapshot.connected, let editor = snapshot.eqEditor {
+                    EqEditorScreen(editor: editor, pending: snapshot.pending["eqEditor"] == true)
+                } else if backend.snapshot?.connected == true {
+                    unsupported
+                } else {
+                    placeholder("Connect your earbuds in Studio to edit EQ.")
+                }
+            }
+            .navigationTitle("EQ")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var unsupported: some View {
+        placeholder("This earbud model has no parametric EQ editor. Use the EQ presets on the Controls tab.")
+    }
+
+    private func placeholder(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 15))
+            .foregroundStyle(AppColor.secondaryText)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, 32)
+            .background(Color.black.ignoresSafeArea())
+    }
+}
+
+// MARK: - Firmware tab
+
+/// Shows what the buds report. Firmware flashing is not in the iOS app yet; the web app still does it.
+private struct FirmwareScreen: View {
+    @EnvironmentObject private var backend: StudioBackend
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    if let snapshot = backend.snapshot, snapshot.connected {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionHeading("Firmware")
+                            SettingsGroup {
+                                SettingsValueRow(title: "Model", value: snapshot.modelName ?? "Not reported")
+                                SettingsDivider(leading: 23)
+                                SettingsValueRow(title: "Chipset", value: snapshot.chipset ?? "Not reported")
+                                SettingsDivider(leading: 23)
+                                SettingsValueRow(title: "Firmware version", value: snapshot.firmware ?? "Not reported")
+                            }
+                        }
+                        Text("Firmware updates are only available in the web app for now. The iOS app does not write firmware.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(AppColor.secondaryText)
+                            .padding(.horizontal, 24)
+                    } else {
+                        Text("Connect your earbuds in Studio to see firmware details.")
+                            .font(.system(size: 15))
+                            .foregroundStyle(AppColor.secondaryText)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 32)
+                            .padding(.top, 40)
+                    }
+                }
+                .padding(.top, 12)
+            }
+            .background(Color.black.ignoresSafeArea())
+            .scrollIndicators(.hidden)
+            .navigationTitle("Firmware")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
