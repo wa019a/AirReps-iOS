@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="142.0 244.0 716.0 512.0">
   <defs>
     <rect id="pro-case-shape" x="148" y="250" width="704" height="500" rx="176" ry="176" />
     <clipPath id="pro-case-clip"><use href="#pro-case-shape" /></clipPath>
