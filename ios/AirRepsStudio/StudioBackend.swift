@@ -230,7 +230,12 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
             guard let payload = dict["payload"],
                   let data = try? JSONSerialization.data(withJSONObject: payload),
                   let decoded = try? JSONDecoder().decode(NativeSnapshot.self, from: data) else { return }
+            let wasConnected = snapshot?.connected == true
             snapshot = decoded
+            // After a reconnect the buds play their stored slot; the Personal Tuning layer goes out again.
+            if decoded.connected, !wasConnected {
+                Task { await resendTuning() }
+            }
         case "dumpProgress":
             guard let payload = dict["payload"],
                   let data = try? JSONSerialization.data(withJSONObject: payload),
@@ -255,6 +260,18 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
         let locale = L10n.current == .chinese ? "zh" : "en"
         let script = "window.dispatchEvent(new CustomEvent('airreps:locale', { detail: { locale: '\(locale)' } }));"
         webView.evaluateJavaScript(script) { _, _ in }
+    }
+
+    /// Personal Tuning rides on the live curve, so after a reconnect it goes out again on top of the curve the
+    /// bridge has stored. A short pause lets the connection settle before the first live command.
+    private func resendTuning() async {
+        guard PersonalTuningStore.isEnabled,
+              let base = snapshot?.eqEditor?.bands.map(\.gain),
+              base.count == HearingProfile.bandFrequencies.count else { return }
+        try? await Task.sleep(for: .milliseconds(800))
+        guard snapshot?.connected == true else { return }
+        let curve = PersonalTuningStore.load()?.applied(to: base) ?? base
+        await setEqPreview(curve)
     }
 
     /// Call one of window.__airrepsNative's methods and await its result (nil for void actions).
@@ -332,6 +349,12 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     /// Write the 10-band parametric EQ gains (dB) and preview them live on the buds.
     func setEqBands(_ gains: [Double]) async {
         do { try await call("setEqBands", [gains]) } catch { lastError = error.localizedDescription }
+    }
+
+    /// Apply curve gains live without changing the stored curve: the hearing test's flat curve and the
+    /// Personal Tuning layer go out this way, so the user's saved curve keeps.
+    func setEqPreview(_ gains: [Double]) async {
+        do { try await call("setEqPreview", [gains]) } catch { lastError = error.localizedDescription }
     }
 
     /// Persist the current curve to a flash slot (1...4) and activate it.

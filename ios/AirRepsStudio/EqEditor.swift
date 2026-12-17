@@ -15,12 +15,15 @@ struct EqEditorScreen: View {
     @State private var importText = ""
     @State private var importError: String?
     @State private var savedFlash = false
+    /// The stored Personal Tuning result, if one exists. Refreshed on return from the hearing test.
+    @State private var tuning: TuningProfile?
 
     init(editor: NativeSnapshot.NativeEqEditor, pending: Bool) {
         initial = editor
         currentPending = pending
         _gains = State(initialValue: editor.bands.map(\.gain))
         _curveName = State(initialValue: editor.name)
+        _tuning = State(initialValue: PersonalTuningStore.load())
     }
 
     var body: some View {
@@ -48,10 +51,12 @@ struct EqEditorScreen: View {
                               selected: matches(preset.gains),
                               onSelect: {
                                   gains = preset.gains
-                                  Task { await backend.setEqBands(preset.gains) }
+                                  sendBands(preset.gains)
                               })
                 }
             }
+
+            personalTuningSection
 
             Section {
                 Button {
@@ -126,6 +131,8 @@ struct EqEditorScreen: View {
         .contentMargins(.bottom, 96, for: .scrollContent)
         .navigationTitle(language.t("Equalizer"))
         .navigationBarTitleDisplayMode(.inline)
+        // Returning from the hearing test: pick up the stored result.
+        .onAppear { tuning = PersonalTuningStore.load() }
         .alert(language.t("Import EQ code"), isPresented: $importPresented) {
             TextField("AIRREPS-EQ1:…", text: $importText)
             Button(language.t("Import")) {
@@ -151,6 +158,98 @@ struct EqEditorScreen: View {
 
     @State private var slot = 1
 
+    /// Personal Tuning: a hearing test's result laid over this curve while it plays. It is not part of the
+    /// curve itself — the faders, flash slots and share codes all stay plain.
+    @ViewBuilder private var personalTuningSection: some View {
+        Section {
+            if let profile = tuning {
+                Toggle(isOn: Binding(
+                    get: { tuning?.enabled ?? false },
+                    set: { setTuningEnabled($0) }
+                )) {
+                    Label(language.t("Personal Tuning"), systemImage: "ear.badge.waveform")
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(language.t("Strength"))
+                            .font(.system(size: 15))
+                        Spacer()
+                        Text(language.format("Strength %d%%", Int((profile.strength * 100).rounded())))
+                            .font(.system(size: 15))
+                            .monospacedDigit()
+                            .foregroundStyle(AppColor.secondaryText)
+                    }
+                    Slider(value: Binding(
+                        get: { tuning?.strength ?? HearingProfile.defaultStrength },
+                        set: { setTuningStrength($0) }
+                    ), in: 0...1, step: 0.1) { editing in
+                        // One command per drag, not per tick: the slider commits when the finger lifts.
+                        if !editing { applyTuning() }
+                    }
+                    Text(language.t("Boosts the pitches the test found you hear less well, on top of this curve."))
+                        .font(.system(size: 12))
+                        .foregroundStyle(AppColor.secondaryText)
+                }
+                .disabled(!profile.enabled)
+                NavigationLink {
+                    HearingTestScreen(adjust: true)
+                } label: {
+                    Label(language.t("Retake Test …"), systemImage: "ear")
+                        .font(.system(size: 16))
+                }
+            } else {
+                NavigationLink {
+                    HearingTestScreen(adjust: false)
+                } label: {
+                    Label(language.t("Hearing Test …"), systemImage: "ear")
+                        .font(.system(size: 16))
+                }
+                Text(language.t("A short test finds the pitches you hear less well and boosts them on top of this EQ."))
+                    .font(.system(size: 12))
+                    .foregroundStyle(AppColor.secondaryText)
+            }
+        } header: {
+            Text(language.t("Personal Tuning"))
+        }
+    }
+
+    /// Sends the base curve, then the tuning on top of it when one is switched on. The stored curve and the
+    /// share codes only ever see the base; the layer plays live and is re-sent on reconnect.
+    private func sendBands(_ base: [Double]) {
+        Task {
+            await backend.setEqBands(base)
+            if tuning?.enabled == true, let tuned = tuning?.applied(to: base) {
+                await backend.setEqPreview(tuned)
+            }
+        }
+    }
+
+    /// The audible effect of a toggle or strength change, without touching the stored curve.
+    private func applyTuning() {
+        Task {
+            if let tuning, tuning.enabled {
+                await backend.setEqPreview(tuning.applied(to: gains))
+            } else {
+                await backend.setEqPreview(gains)
+            }
+        }
+    }
+
+    private func setTuningEnabled(_ on: Bool) {
+        guard var profile = tuning else { return }
+        profile.enabled = on
+        tuning = profile
+        PersonalTuningStore.save(profile)
+        applyTuning()
+    }
+
+    private func setTuningStrength(_ value: Double) {
+        guard var profile = tuning else { return }
+        profile.strength = value
+        tuning = profile
+        PersonalTuningStore.save(profile)
+    }
+
     /// All bands fit the width at once: each column takes an equal share, no scrolling.
     private var faderRow: some View {
         HStack(spacing: 0) {
@@ -161,7 +260,7 @@ struct EqEditorScreen: View {
                         get: { gains[index] },
                         set: { gains[index] = $0 }
                     ),
-                    onCommit: { Task { await backend.setEqBands(gains) } }
+                    onCommit: { sendBands(gains) }
                 )
                 .frame(maxWidth: .infinity)
             }

@@ -223,6 +223,7 @@ export interface NativeApi {
   setEqPreset(id: number): Promise<void>;
   setControl(key: string, value: NativeControlValue): Promise<void>;
   setEqBands(gains: number[]): Promise<void>;
+  setEqPreview(gains: number[]): Promise<void>;
   saveEqSlot(slot: number): Promise<void>;
   exportEqShareCode(): Promise<string>;
   importEqShareCode(code: string): Promise<{ name: string }>;
@@ -634,6 +635,21 @@ export function NativeHostBridge() {
         if (session?.chipset !== "yfy") return Promise.resolve();
         return apiRef.current
           .act("eqLive", (s) => asYfy(s).peq.applyRealtime(bands), { quiet: true })
+          .then(() => undefined);
+      },
+      setEqPreview: (gains) => {
+        // Like setEqBands, but the stored curve keeps: the hearing test's flat curve and the Personal Tuning
+        // layer play through this, so the user's saved EQ is never overwritten by a temporary one. The clamp is
+        // the buds' own gain limit (AirohaPEQ.gainRange in RaceKit), not a curve-shaping choice.
+        const s = apiRef.current;
+        const store = eqEditorRef.current;
+        if (s.session?.chipset !== "yfy") return Promise.resolve();
+        const bands = store.bands.map((band, index) => ({
+          ...band,
+          gain: Math.max(-12, Math.min(12, gains[index] ?? band.gain)),
+        }));
+        return s
+          .act("eqLive", (session) => asYfy(session).peq.applyRealtime(bands), { quiet: true })
           .then(() => undefined);
       },
       saveEqSlot: (slot) => {

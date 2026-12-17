@@ -19,6 +19,9 @@
 		DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */; };
 		E5A63D1F7C9B4280BF2D90AA /* StudioBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */; };
 		1A2B3C4D5E6F708192A3B4C5 /* DeviceArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3C4D5E6F708192A3B4C5D6 /* DeviceArtwork.swift */; };
+		3A7F1C92D4E85B06A1C2D3E4 /* PersonalTuning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8E2D03E5F96C17B2D3E4F5 /* PersonalTuning.swift */; };
+		5C9F3E14F6A07D28C3E4F5A6 /* HearingTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0A4F25A7B18E39D4F5A6B7 /* HearingTest.swift */; };
+		7E1B5A36B8C29F40E5A6B7C8 /* HearingTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2C6B47C9D30A51F6B7C8D9 /* HearingTestView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +39,9 @@
 		E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioWebView.swift; sourceTree = "<group>"; };
 		FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioBackend.swift; sourceTree = "<group>"; };
 		2B3C4D5E6F708192A3B4C5D6 /* DeviceArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceArtwork.swift; sourceTree = "<group>"; };
+		4B8E2D03E5F96C17B2D3E4F5 /* PersonalTuning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalTuning.swift; sourceTree = "<group>"; };
+		6D0A4F25A7B18E39D4F5A6B7 /* HearingTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearingTest.swift; sourceTree = "<group>"; };
+		8F2C6B47C9D30A51F6B7C8D9 /* HearingTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearingTestView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -61,6 +67,9 @@
 				C7D92E5841AF63B2E08D54F7 /* NativeUI.swift */,
 				FA18C2B56D30E7492B6C74A9 /* StudioBackend.swift */,
 				2B3C4D5E6F708192A3B4C5D6 /* DeviceArtwork.swift */,
+				4B8E2D03E5F96C17B2D3E4F5 /* PersonalTuning.swift */,
+				6D0A4F25A7B18E39D4F5A6B7 /* HearingTest.swift */,
+				8F2C6B47C9D30A51F6B7C8D9 /* HearingTestView.swift */,
 				E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */,
 				868D80157E3DAD03142A1AA9 /* webble-polyfill.js */,
 			);
@@ -151,6 +160,9 @@
 				C0D1E2F3A4B5C6D7E8F9A0B1 /* Settings.swift in Sources */,
 				E5A63D1F7C9B4280BF2D90AA /* StudioBackend.swift in Sources */,
 				1A2B3C4D5E6F708192A3B4C5 /* DeviceArtwork.swift in Sources */,
+				3A7F1C92D4E85B06A1C2D3E4 /* PersonalTuning.swift in Sources */,
+				5C9F3E14F6A07D28C3E4F5A6 /* HearingTest.swift in Sources */,
+				7E1B5A36B8C29F40E5A6B7C8 /* HearingTestView.swift in Sources */,
 				A31B4C70D2E84F19A5C36E01 /* NativeUI.swift in Sources */,
 				DDBC33C61ADB2D7EEF60FFA0 /* StudioWebView.swift in Sources */,
 			);
