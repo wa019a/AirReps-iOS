@@ -310,6 +310,13 @@ private struct DeviceScreen: View {
 private struct BatteryOverview: View {
     let snapshot: NativeSnapshot
 
+    // Measured from the 720-pixel reference: the AirPods art is ~160 px wide,
+    // while the case is ~278 px wide (278 / 160 = 1.7375). This is a width ratio,
+    // not a mandate that their frames or heights be identical.
+    private static let caseToBudsWidthRatio: CGFloat = 278.0 / 160.0
+    private static let budsWidth: CGFloat = 88
+    private static let caseWidth: CGFloat = budsWidth * caseToBudsWidthRatio
+
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
         HStack(alignment: .top, spacing: 62) {
@@ -319,7 +326,7 @@ private struct BatteryOverview: View {
                         Image(art.bud)
                             .resizable()
                             .scaledToFit()
-                            .frame(height: art.isHeadset ? 88 : 86)
+                            .frame(width: Self.budsWidth, height: 68)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "airpods.pro")
@@ -334,28 +341,28 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(width: 108, height: 92)
+                .frame(width: Self.budsWidth, height: 68)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
-            .frame(width: 108)
+            .frame(width: Self.budsWidth)
             if let caseName = art?.caseImage {
                 VStack(spacing: 10) {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 132, height: 92)
+                        .frame(width: Self.caseWidth, height: 105)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: 132)
+                .frame(width: Self.caseWidth)
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
-                        .frame(width: 108, height: 92)
+                        .frame(width: Self.budsWidth, height: 68)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: 108)
+                .frame(width: Self.budsWidth)
             }
         }
         .frame(maxWidth: .infinity)
