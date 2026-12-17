@@ -566,7 +566,7 @@ private struct FindMySection: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Find My Buds")
             SettingsGroup {
-                SettingsActionRow(title: "Ring left bud", symbol: "airpods.pro", tint: .green) {
+                SettingsActionRow(title: "Ring left bud", symbol: "airpodpro.left", tint: .green) {
                     Task { await backend.findBuds(true, target: "left") }
                 }
                 SettingsDivider()
@@ -574,7 +574,7 @@ private struct FindMySection: View {
                     Task { await backend.findBuds(true, target: "both") }
                 }
                 SettingsDivider()
-                SettingsActionRow(title: "Ring right bud", symbol: "airpods.pro", tint: .green) {
+                SettingsActionRow(title: "Ring right bud", symbol: "airpodpro.right", tint: .green) {
                     Task { await backend.findBuds(true, target: "right") }
                 }
                 SettingsDivider()
