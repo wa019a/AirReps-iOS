@@ -43,10 +43,6 @@ struct NativeRootView: View {
                 .environmentObject(backend)
                 .environmentObject(language)
                 .tabItem { Label(language.t("Identity"), systemImage: "touchid") }
-            FirmwareScreen()
-                .environmentObject(backend)
-                .environmentObject(language)
-                .tabItem { Label(language.t("Firmware"), systemImage: "arrow.down.app") }
             LabScreen()
                 .environmentObject(backend)
                 .environmentObject(language)
@@ -426,15 +422,17 @@ private struct NoiseControlSection: View {
 
     private var modes: [Mode] {
         var all = [
-            Mode(id: "off", symbol: "person.fill", label: "Off"),
-            Mode(id: "transparency", symbol: "person.and.background.dotted", label: "Trans-\nparency"),
+            Mode(id: "off", symbol: "ear", label: "Off"),
+            Mode(id: "transparency", symbol: "ear.and.waveform", label: "Trans-\nparency"),
         ]
         if anc.adaptiveSupported {
-            all.append(Mode(id: "adaptive", symbol: "person.fill", label: "Adaptive"))
+            all.append(Mode(id: "adaptive", symbol: "waveform", label: "Adaptive"))
         }
-        all.append(Mode(id: "anc", symbol: "person.crop.circle", label: "Noise\nCancellation"))
+        all.append(Mode(id: "anc", symbol: "speaker.slash", label: "Noise\nCancellation"))
         return all
     }
+
+    @Namespace private var selectionSpace
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -449,9 +447,15 @@ private struct NoiseControlSection: View {
                             Image(systemName: mode.symbol)
                                 .font(.system(size: 22, weight: .medium))
                                 .foregroundStyle(.white)
+                                .contentTransition(.symbolEffect(.replace))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 58)
-                                .background { if selected { Capsule().fill(Color.black).padding(3) } }
+                                .background {
+                                    if selected {
+                                        Capsule().fill(Color.black).padding(3)
+                                            .matchedGeometryEffect(id: "selection", in: selectionSpace)
+                                    }
+                                }
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -462,6 +466,7 @@ private struct NoiseControlSection: View {
                 }
                 .padding(3)
                 .background(AppColor.capsule, in: Capsule())
+                .animation(.smooth(duration: 0.35), value: anc.mode)
 
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
@@ -647,9 +652,15 @@ private struct ControlsScreen: View {
         List {
             let toggles = activeToggles
             if !toggles.isEmpty {
-                Section("Features") {
+                Section {
                     ForEach(toggles, id: \.key) { row in
                         toggleRow(row)
+                    }
+                } header: {
+                    Text("Features")
+                } footer: {
+                    if toggles.contains(where: { $0.key == "caseChime" }) {
+                        caseChimeInstructions
                     }
                 }
             }
@@ -791,6 +802,17 @@ private struct ControlsScreen: View {
         return models
     }
 
+    private var caseChimeInstructions: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Instructions:")
+            Text("1. Place earbuds in the case, keep the case lid open and wait for the case light to turn off.")
+            Text("2. Flycc enables/disables the case sound control button.")
+            Text("3. Pull out earbuds while keeping the case lid open, wait for more than 2 seconds to re-enter the case, and wait for the case light to turn off before the setting takes effect.")
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(AppColor.secondaryText)
+    }
+
     private var ancFilterControl: NativeControl? {
         guard let control = control(for: "ancFilter"), control.supported else { return nil }
         return control
@@ -890,11 +912,12 @@ private struct ControlsScreen: View {
                     .foregroundStyle(AppColor.secondaryText)
                 if isPending { ProgressView().controlSize(.small) }
             }
-            Slider(value: Binding(
-                get: { control?.value.numberValue ?? 0 },
-                set: { write(model.key, .number($0), deferred: true) }
-            ), in: model.range)
-            .tint(.green)
+            SensitivitySlider(
+                value: control?.value.numberValue ?? 0,
+                range: model.range,
+                onChange: { write(model.key, .number($0), deferred: true) },
+                onRelease: { write(model.key, .number($0)) }
+            )
         }
         .padding(.vertical, 6)
     }
@@ -923,7 +946,10 @@ private struct ControlsScreen: View {
         pending.insert(key)
         Task {
             await backend.setControl(key, value)
-            try? await Task.sleep(nanoseconds: 250_000_000)
+            for _ in 0..<30 {
+                if backend.snapshot?.controls?[key]?.value == value { break }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
             pending.remove(key)
             overrides[key] = nil
         }
@@ -1521,5 +1547,30 @@ private struct FirmwareScreen: View {
         .navigationTitle("Firmware")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+}
+
+
+/// Slider that tracks the finger locally and only waits for the buds after release.
+private struct SensitivitySlider: View {
+    let value: Double
+    let range: ClosedRange<Double>
+    let onChange: (Double) -> Void
+    let onRelease: (Double) -> Void
+
+    @State private var dragValue: Double?
+
+    var body: some View {
+        Slider(value: Binding(
+            get: { dragValue ?? value },
+            set: { newValue in
+                dragValue = newValue
+                onChange(newValue)
+            }
+        ), in: range, onEditingChanged: { editing in
+            if !editing, let final = dragValue { onRelease(final) }
+        })
+        .tint(.green)
+        .onChange(of: value) { _, _ in dragValue = nil }
     }
 }

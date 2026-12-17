@@ -13,6 +13,7 @@ struct EqEditorScreen: View {
     @State private var importPresented = false
     @State private var importText = ""
     @State private var importError: String?
+    @State private var savedFlash = false
 
     init(editor: NativeSnapshot.NativeEqEditor, pending: Bool) {
         initial = editor
@@ -84,15 +85,23 @@ struct EqEditorScreen: View {
                 .pickerStyle(.segmented)
 
                 Button {
-                    Task { await backend.saveEqSlot(slot) }
+                    Task {
+                        let ok = await backend.saveEqSlot(slot)
+                        UINotificationFeedbackGenerator().notificationOccurred(ok ? .success : .error)
+                        guard ok else { return }
+                        withAnimation(.smooth) { savedFlash = true }
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        withAnimation(.smooth) { savedFlash = false }
+                    }
                 } label: {
                     HStack {
                         Spacer()
                         if currentPending {
                             ProgressView().controlSize(.small)
                         }
-                        Text("Save to buds")
+                        Text(savedFlash ? "Saved to buds" : "Save to buds")
                             .font(.system(size: 16, weight: .semibold))
+                            .contentTransition(.opacity)
                         Spacer()
                     }
                     .frame(height: 34)

@@ -327,8 +327,15 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     }
 
     /// Persist the current curve to a flash slot (1...4) and activate it.
-    func saveEqSlot(_ slot: Int) async {
-        do { try await call("saveEqSlot", [slot]) } catch { lastError = error.localizedDescription }
+    @discardableResult
+    func saveEqSlot(_ slot: Int) async -> Bool {
+        do {
+            try await call("saveEqSlot", [slot])
+            return true
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
     }
 
     func exportEqShareCode() async -> String? {
