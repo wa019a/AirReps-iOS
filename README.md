@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/studio-icon-512.png" alt="AirReps Studio logo" width="96" height="96" />
+  <img src="docs/images/AirReps-Light.png" alt="AirReps Studio icon" width="128" height="128" />
 </p>
 
 <h1 align="center">AirReps Studio</h1>
