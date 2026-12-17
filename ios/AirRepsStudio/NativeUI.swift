@@ -28,20 +28,35 @@ struct NativeRootView: View {
     @State private var modelsOpen = false
 
     var body: some View {
+        // iOS 26's UIKit-backed TabView does not propagate environment objects written outside
+        // it into tab content, so every tab (and the sheet/overlay closures) injects explicitly.
         TabView {
             StudioScreen(modelsOpen: $modelsOpen)
+                .environmentObject(backend)
+                .environmentObject(language)
                 .tabItem { Label(language.t("Studio"), systemImage: "waveform.path.ecg") }
             IdentityScreen()
+                .environmentObject(backend)
+                .environmentObject(language)
                 .tabItem { Label(language.t("Identity"), systemImage: "fingerprint") }
             LabScreen()
+                .environmentObject(backend)
+                .environmentObject(language)
                 .tabItem { Label(language.t("Lab"), systemImage: "flask") }
         }
         .environmentObject(backend)
         .environmentObject(language)
         .sheet(isPresented: $modelsOpen) {
             ModelsSheet(currentModel: backend.snapshot?.modelName)
+                .environmentObject(backend)
+                .environmentObject(language)
         }
-        .overlay(alignment: .bottom) { ToastOverlay().padding(.bottom, 54) }
+        .overlay(alignment: .bottom) {
+            ToastOverlay()
+                .environmentObject(backend)
+                .environmentObject(language)
+                .padding(.bottom, 54)
+        }
         .preferredColorScheme(.dark)
         .tint(AppColor.accent)
     }
