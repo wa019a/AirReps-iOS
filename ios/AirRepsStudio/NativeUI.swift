@@ -92,7 +92,7 @@ private struct LaunchScreen: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Image(systemName: "earbuds")
+            Image(systemName: "airpods.pro")
                 .font(.system(size: 40, weight: .medium))
                 .foregroundStyle(AppColor.accent)
                 .symbolEffect(.pulse)
@@ -316,9 +316,9 @@ private struct BatteryOverview: View {
                             .frame(height: art.isHeadset ? 80 : 64)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
-                            Image(systemName: "earbud.left")
+                            Image(systemName: "airpods.pro")
                                 .font(.system(size: 30, weight: .light))
-                            Image(systemName: "earbud.right")
+                            Image(systemName: "airpods.pro")
                                 .font(.system(size: 30, weight: .light))
                         }
                         .foregroundStyle(.white)
@@ -560,15 +560,15 @@ private struct FindMySection: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Find My Buds")
             SettingsGroup {
-                SettingsActionRow(title: "Ring left bud", symbol: "earbud.left", tint: .green) {
+                SettingsActionRow(title: "Ring left bud", symbol: "airpods.pro", tint: .green) {
                     Task { await backend.findBuds(true, target: "left") }
                 }
                 SettingsDivider()
-                SettingsActionRow(title: "Ring both buds", symbol: "earbuds", tint: .green) {
+                SettingsActionRow(title: "Ring both buds", symbol: "airpods.pro", tint: .green) {
                     Task { await backend.findBuds(true, target: "both") }
                 }
                 SettingsDivider()
-                SettingsActionRow(title: "Ring right bud", symbol: "earbud.right", tint: .green) {
+                SettingsActionRow(title: "Ring right bud", symbol: "airpods.pro", tint: .green) {
                     Task { await backend.findBuds(true, target: "right") }
                 }
                 SettingsDivider()
