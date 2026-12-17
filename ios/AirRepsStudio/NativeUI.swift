@@ -1509,14 +1509,17 @@ private struct EqTab: View {
         placeholder("This earbud model has no parametric EQ editor. Use the EQ presets on the Controls tab.")
     }
 
+    /// Same top-aligned placement as the Identity tab's placeholder.
     private func placeholder(_ text: String) -> some View {
-        Text(language.t(text))
-            .font(.system(size: 15))
-            .foregroundStyle(AppColor.secondaryText)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.horizontal, 32)
-            .background(Color.black.ignoresSafeArea())
+        ScrollView {
+            Text(language.t(text))
+                .font(.system(size: 15))
+                .foregroundStyle(AppColor.secondaryText)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 32)
+                .padding(.top, 24)
+        }
     }
 }
 
