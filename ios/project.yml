@@ -24,4 +24,5 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wa019a.airrepsstudio
+        ASSETCATALOG_COMPILER_APPICON_NAME: AirReps
         GENERATE_INFOPLIST_FILE: NO
