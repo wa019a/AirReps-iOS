@@ -329,7 +329,7 @@ private struct BatteryOverview: View {
                         Image(art.bud)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 96, height: 64)
+                            .frame(width: art.isHeadset ? 120 : 96, height: art.isHeadset ? 80 : 64)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "earbud.left")
@@ -344,8 +344,8 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(height: 64)
-                BatteryRing(level: budLevel, title: "Earbuds")
+                .frame(height: 80)
+                BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
             if let caseName = art?.caseImage {
                 VStack(spacing: 10) {
