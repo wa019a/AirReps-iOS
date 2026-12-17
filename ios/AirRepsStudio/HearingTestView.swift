@@ -64,7 +64,9 @@ private struct HearingTestFlow: View {
                     .font(.system(size: 15))
                     .foregroundStyle(AppColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                bullet("speaker.slash", language.t("Find a quiet place. Noise cancellation is on during the test; your own EQ is paused."))
+                bullet("speaker.slash", HearingTestModeStore.usesOffMode
+                       ? language.t("Find a quiet place. Off mode is on during the test; your own EQ is paused.")
+                       : language.t("Find a quiet place. Noise cancellation is on during the test; your own EQ is paused."))
                 bullet("earbuds", language.t("Push the earbuds in so they seal well — a loose fit loses the low pitches."))
                 bullet("hand.tap", language.t("Tap as soon as you hear a tone, even a faint one. Sometimes nothing plays: don't tap then."))
                 bullet("clock", language.t("About five minutes: right ear first, then left."))
@@ -206,7 +208,9 @@ private struct HearingTestFlow: View {
         let text: String = switch step {
         case .audio: language.t("Starting the sound …")
         case .tuning: language.t("Setting a flat EQ …")
-        case .noise: language.t("Turning on noise cancellation …")
+        case .noise: HearingTestModeStore.usesOffMode
+            ? language.t("Turning on Off mode …")
+            : language.t("Turning on noise cancellation …")
         case .volume: language.t("Checking the volume …")
         }
         return VStack(spacing: 14) {
@@ -256,9 +260,13 @@ private struct HearingTestFlow: View {
             ("speaker.wave.2", language.t("The volume changed"),
              language.t("Set it back to 50 % with the buttons; the test continues by itself."), "", false)
         case .noise:
-            ("person.and.background.striped.horizontal", language.t("Noise cancellation is off"),
-             language.t("Quiet tones drown in the surroundings without it. Turn it on here or on the earbuds; the test continues by itself."),
-             language.t("Turn On Noise Cancellation"), true)
+            HearingTestModeStore.usesOffMode
+            ? ("person.and.background.striped.horizontal", language.t("Off mode is not active"),
+               language.t("The test needs Off mode to stay consistent. Switch it on here or on the earbuds; the test continues by itself."),
+               language.t("Turn On Off Mode"), true)
+            : ("person.and.background.striped.horizontal", language.t("Noise cancellation is off"),
+               language.t("Quiet tones drown in the surroundings without it. Turn it on here or on the earbuds; the test continues by itself."),
+               language.t("Turn On Noise Cancellation"), true)
         case .output:
             ("headphones", language.t("The sound is not going to the earbuds"),
              language.t("Choose the earbuds as the audio output again."), language.t("Continue"), true)

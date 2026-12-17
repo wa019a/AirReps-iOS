@@ -16,6 +16,7 @@ struct EqEditorScreen: View {
     @State private var importError: String?
     @State private var savedFlash = false
     @State private var copiedFlash = false
+    @State private var useOffForTest = HearingTestModeStore.usesOffMode
     /// The stored Personal Tuning result, if one exists. Refreshed on return from the hearing test.
     @State private var tuning: TuningProfile?
 
@@ -207,6 +208,24 @@ struct EqEditorScreen: View {
                         .foregroundStyle(AppColor.secondaryText)
                 }
                 .disabled(!profile.enabled)
+
+                Toggle(isOn: Binding(
+                    get: { useOffForTest },
+                    set: { newValue in
+                        useOffForTest = newValue
+                        HearingTestModeStore.usesOffMode = newValue
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(language.t("Use Off mode during hearing test"))
+                            .font(.system(size: 15))
+                        Text(language.t("Instead of Noise Cancellation"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(AppColor.secondaryText)
+                    }
+                }
+
                 NavigationLink {
                     HearingTestScreen(adjust: true)
                 } label: {
@@ -223,6 +242,23 @@ struct EqEditorScreen: View {
                 Text(language.t("A short test finds the pitches you hear less well and boosts them on top of this EQ."))
                     .font(.system(size: 12))
                     .foregroundStyle(AppColor.secondaryText)
+
+                Toggle(isOn: Binding(
+                    get: { useOffForTest },
+                    set: { newValue in
+                        useOffForTest = newValue
+                        HearingTestModeStore.usesOffMode = newValue
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(language.t("Use Off mode during hearing test"))
+                            .font(.system(size: 15))
+                        Text(language.t("Instead of Noise Cancellation"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(AppColor.secondaryText)
+                    }
+                }
             }
         } header: {
             Text(language.t("Personal Tuning"))

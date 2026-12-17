@@ -368,3 +368,15 @@ enum PersonalTuningStore {
 
     static var isEnabled: Bool { load()?.enabled == true }
 }
+
+enum HearingTestModeStore {
+    private static let key = "personalTuning.hearingTestNoiseMode"
+
+    /// The noise mode to force while a Personal Tuning hearing test is running. ANC is the default.
+    static var usesOffMode: Bool {
+        get { UserDefaults.standard.bool(forKey: key) }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
+    static var mode: String { usesOffMode ? "off" : "anc" }
+}

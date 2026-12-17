@@ -210,7 +210,7 @@ final class HearingTest: ObservableObject {
 
     func resume() {
         if hold == .noise {
-            Task { await backend.setAncMode("anc") }
+            Task { await backend.setAncMode(HearingTestModeStore.mode) }
             return  // continues by itself once the buds report it
         }
         if hold == .user || hold == .ear || (hold == .volume && SystemVolume.isOnTarget)
@@ -336,11 +336,11 @@ final class HearingTest: ObservableObject {
         // Flat, sent live only: the stored curve keeps, and it goes out without the tuning.
         await backend.setEqPreview([Double](repeating: 0, count: HearingProfile.bandFrequencies.count))
         await waitForCommands()
-        if ancOff {
+        if noiseModeMismatch {
             preparing = .noise
             try? await Task.sleep(for: .milliseconds(400))
             previousNoise = backend.snapshot?.anc?.mode
-            await backend.setAncMode("anc")
+            await backend.setAncMode(HearingTestModeStore.mode)
             await waitForCommands()
         }
         try? await Task.sleep(for: .milliseconds(400))
@@ -436,20 +436,20 @@ final class HearingTest: ObservableObject {
             if hold == .none {
                 if !SystemVolume.isBluetoothOutput { hold = .output }
                 else if !SystemVolume.isOnTarget { hold = .volume }
-                else if ancOff { hold = .noise }
+                else if noiseModeMismatch { hold = .noise }
                 else { return }
             }
             try? await Task.sleep(for: .milliseconds(250))
-            if hold == .noise, !ancOff { hold = .none }
+            if hold == .noise, !noiseModeMismatch { hold = .none }
             if hold == .volume, SystemVolume.isOnTarget, !SystemVolume.canSet { hold = .none }
             if hold == .output, SystemVolume.isBluetoothOutput { hold = .none }
         }
     }
 
-    /// The buds report a noise mode other than noise cancellation (nil = unknown, then the test does not wait).
-    private var ancOff: Bool {
+    /// The buds report a mode other than the one chosen for this test (nil = unknown, then the test does not wait).
+    private var noiseModeMismatch: Bool {
         guard let anc = backend.snapshot?.anc, anc.supported, let mode = anc.mode else { return false }
-        return mode != "anc"
+        return mode != HearingTestModeStore.mode
     }
 
     private func flashFalseTap() {
