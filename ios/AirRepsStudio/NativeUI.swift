@@ -312,7 +312,7 @@ private struct BatteryOverview: View {
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
-        HStack(alignment: .center, spacing: 46) {
+        HStack(alignment: .top, spacing: 46) {
             VStack(spacing: 10) {
                 Group {
                     if let art {
@@ -334,25 +334,28 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(height: 80)
+                .frame(width: 104, height: 80)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
+            .frame(width: 104)
             if let caseName = art?.caseImage {
                 VStack(spacing: 10) {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(height: 64)
+                        .frame(width: 104, height: 80)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
+                .frame(width: 104)
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
-                        .frame(height: 64)
+                        .frame(width: 104, height: 80)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
+                .frame(width: 104)
             }
         }
         .frame(maxWidth: .infinity)
@@ -396,9 +399,10 @@ private struct BatteryRing: View {
                 }
                 if level?.charging == true {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(AppColor.good)
-                        .offset(x: 16, y: -16)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(AppColor.battery(level?.percent ?? 100))
+                        .frame(width: 16, height: 16)
+                        .background(AppColor.card, in: Circle())
                 }
             }
             .frame(width: 42, height: 42)
