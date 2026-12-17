@@ -935,24 +935,27 @@ private struct ControlsScreen: View {
         .padding(.vertical, 6)
     }
 
-    /// Sliders fire continuously; only the final value is written (see `write`).
+    /// Slider changes are sent while the finger moves, at a short debounce interval. Release cancels
+    /// the pending timer and sends the final value immediately.
     private func write(_ key: String, _ value: NativeControl.Value, deferred: Bool = false) {
         if deferred {
             sliderCommitter[key] = value
-            sliderCommitTask?.cancel()
+            sliderCommitTasks[key]?.cancel()
             let task = Task {
-                try? await Task.sleep(nanoseconds: 350_000_000)
+                try? await Task.sleep(nanoseconds: 120_000_000)
                 guard !Task.isCancelled else { return }
                 commit(key, sliderCommitter[key] ?? value)
             }
-            sliderCommitTask = task
+            sliderCommitTasks[key] = task
         } else {
+            sliderCommitTasks[key]?.cancel()
+            sliderCommitTasks[key] = nil
             commit(key, value)
         }
     }
 
     @State private var sliderCommitter: [String: NativeControl.Value] = [:]
-    @State private var sliderCommitTask: Task<Void, Never>?
+    @State private var sliderCommitTasks: [String: Task<Void, Never>] = [:]
 
     private func commit(_ key: String, _ value: NativeControl.Value) {
         overrides[key] = value
@@ -1617,7 +1620,7 @@ private struct FirmwareScreen: View {
 }
 
 
-/// Slider that tracks the finger locally and only waits for the buds after release.
+/// Slider that tracks the finger locally and forwards changes to the buds while dragging.
 private struct SensitivitySlider: View {
     let value: Double
     let range: ClosedRange<Double>
@@ -1634,9 +1637,11 @@ private struct SensitivitySlider: View {
                 onChange(newValue)
             }
         ), in: range, onEditingChanged: { editing in
-            if !editing, let final = dragValue { onRelease(final) }
+            if !editing, let final = dragValue {
+                onRelease(final)
+                dragValue = nil
+            }
         })
         .tint(.green)
-        .onChange(of: value) { _, _ in dragValue = nil }
     }
 }
