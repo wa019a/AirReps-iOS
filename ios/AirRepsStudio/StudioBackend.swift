@@ -117,6 +117,7 @@ struct NativeSnapshot: Decodable {
         struct Preset: Decodable, Identifiable {
             let id: String
             let name: String
+            let description: String
             let gains: [Double]
         }
 

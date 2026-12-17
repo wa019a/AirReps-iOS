@@ -58,7 +58,7 @@ export interface NativeEqBand {
 export interface NativeEqEditor {
   name: string;
   bands: NativeEqBand[];
-  presets: Array<{ id: string; name: string; gains: number[] }>;
+  presets: Array<{ id: string; name: string; description: string; gains: number[] }>;
 }
 
 const EQ_STORE_KEY = "airreps.eq.v1";
@@ -416,6 +416,7 @@ function snapshot(
             presets: CURATED_PRESETS.map((preset) => ({
               id: preset.id,
               name: preset.name,
+              description: preset.description,
               gains: preset.gains,
             })),
           }
