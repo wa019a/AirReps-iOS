@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		515C941B3D610E2B80EEA152 /* studio in Resources */ = {isa = PBXBuildFile; fileRef = A6A052AC9E316054FFB78308 /* studio */; };
+		3F5A7C91E2B60485A9D1C3B5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1D605A9F0C0B5A4E8F2D3C4B /* Assets.xcassets */; };
+		4A6B8D02F3C71596B0E2D4C6 /* AirReps.icon in Resources */ = {isa = PBXBuildFile; fileRef = 2E7B6C80D1A49F35E8C0B9A7 /* AirReps.icon */; };
 		69F9B2B21F4E49B3F1B82AFB /* BleBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBA28F09434AD408A7D4C74 /* BleBridge.swift */; };
 		9C30622E86CF0280978379C3 /* AirRepsStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */; };
 		A9B8C7D6E5F4A3B2C1D0E9F8 /* LabTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C7D6E5F4A3B2C1D0E9F8A7 /* LabTools.swift */; };
@@ -28,6 +30,8 @@
 		2EBA28F09434AD408A7D4C74 /* BleBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleBridge.swift; sourceTree = "<group>"; };
 		868D80157E3DAD03142A1AA9 /* webble-polyfill.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "webble-polyfill.js"; sourceTree = "<group>"; };
 		A6A052AC9E316054FFB78308 /* studio */ = {isa = PBXFileReference; lastKnownFileType = folder; name = studio; path = AirRepsStudio/studio; sourceTree = SOURCE_ROOT; };
+		1D605A9F0C0B5A4E8F2D3C4B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2E7B6C80D1A49F35E8C0B9A7 /* AirReps.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.icon; path = AirReps.icon; sourceTree = "<group>"; };
 		BCBABCC9CC7F06DFEC8F226B /* AirRepsStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AirRepsStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE2862310BEDD9577CF56001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BF0179B04B5A2906D61A9CC7 /* AirRepsStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirRepsStudioApp.swift; sourceTree = "<group>"; };
@@ -72,6 +76,8 @@
 				8F2C6B47C9D30A51F6B7C8D9 /* HearingTestView.swift */,
 				E60BE2B52BC04B9060BBEDD5 /* StudioWebView.swift */,
 				868D80157E3DAD03142A1AA9 /* webble-polyfill.js */,
+				1D605A9F0C0B5A4E8F2D3C4B /* Assets.xcassets */,
+				2E7B6C80D1A49F35E8C0B9A7 /* AirReps.icon */,
 			);
 			path = AirRepsStudio;
 			sourceTree = "<group>";
@@ -142,6 +148,8 @@
 			files = (
 				515C941B3D610E2B80EEA152 /* studio in Resources */,
 				D2BF5519EFAC7CE08FF2CBCA /* webble-polyfill.js in Resources */,
+				3F5A7C91E2B60485A9D1C3B5 /* Assets.xcassets in Resources */,
+				4A6B8D02F3C71596B0E2D4C6 /* AirReps.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -293,7 +301,7 @@
 		D4F73EB2EBA942AD84FFE110 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AirReps;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AirRepsStudio/Info.plist;
@@ -310,7 +318,7 @@
 		F611D75D2A6765D6BE5BC700 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AirReps;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AirRepsStudio/Info.plist;
