@@ -86,13 +86,13 @@ jobs:
           APP=$(find build-sim/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "AirRepsStudio.app" -print -quit)
           xcrun simctl install "$UDID" "$APP"
           # --console streams the app's stdout/stderr and blocks until it exits.
-          xcrun simctl launch --console "$UDID" com.airreps.studio > app-console.log 2>&1 &
+          xcrun simctl launch --console "$UDID" com.wa019a.airrepsstudio > app-console.log 2>&1 &
           sleep 15
           if pgrep -f "AirRepsStudio.app/AirRepsStudio" > /dev/null; then
             echo "smoke test PASSED: app process alive 15s after launch"
             echo "----- app console (first 50 lines) -----"
             head -50 app-console.log || true
-            xcrun simctl terminate "$UDID" com.airreps.studio 2>/dev/null || true
+            xcrun simctl terminate "$UDID" com.wa019a.airrepsstudio 2>/dev/null || true
           else
             echo "::error::app process died on launch"
             echo "----- app console -----"
