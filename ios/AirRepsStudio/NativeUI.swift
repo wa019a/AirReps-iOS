@@ -423,13 +423,13 @@ private struct NoiseControlSection: View {
 
     private var modes: [Mode] {
         var all = [
-            Mode(id: "off", symbol: "ear", label: "Off"),
-            Mode(id: "transparency", symbol: "ear.and.waveform", label: "Transparency"),
+            Mode(id: "off", symbol: "listening-off", label: "Off"),
+            Mode(id: "transparency", symbol: "listening-transparency", label: "Transparency"),
         ]
         if anc.adaptiveSupported {
-            all.append(Mode(id: "adaptive", symbol: "waveform", label: "Adaptive"))
+            all.append(Mode(id: "adaptive", symbol: "listening-adaptive", label: "Adaptive"))
         }
-        all.append(Mode(id: "anc", symbol: "speaker.slash", label: "Noise Cancellation"))
+        all.append(Mode(id: "anc", symbol: "listening-anc", label: "Noise Cancellation"))
         return all
     }
 
@@ -445,10 +445,11 @@ private struct NoiseControlSection: View {
                         Button {
                             Task { await backend.setAncMode(mode.id) }
                         } label: {
-                            Image(systemName: mode.symbol)
-                                .font(.system(size: 22, weight: .medium))
+                            Image(mode.symbol)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 28, height: 28)
                                 .foregroundStyle(.white)
-                                .contentTransition(.symbolEffect(.replace))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 58)
                                 .background {
