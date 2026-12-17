@@ -314,7 +314,7 @@ private struct BatteryOverview: View {
     // while the case is ~278 px wide (278 / 160 = 1.7375). This is a width ratio,
     // not a mandate that their frames or heights be identical.
     private static let caseToBudsWidthRatio: CGFloat = 278.0 / 160.0
-    private static let budsWidth: CGFloat = 88
+    private static let budsWidth: CGFloat = 104
     private static let caseWidth: CGFloat = budsWidth * caseToBudsWidthRatio
 
     var body: some View {
@@ -326,7 +326,7 @@ private struct BatteryOverview: View {
                         Image(art.bud)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: Self.budsWidth, height: 68)
+                            .frame(width: Self.budsWidth, height: 82)
                     } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "airpods.pro")
@@ -341,7 +341,7 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(width: Self.budsWidth, height: 68)
+                .frame(width: Self.budsWidth, height: 82)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
             .frame(width: Self.budsWidth)
@@ -350,7 +350,7 @@ private struct BatteryOverview: View {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Self.caseWidth, height: 105)
+                        .frame(width: Self.caseWidth, height: 125)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
                 .frame(width: Self.caseWidth)
@@ -359,7 +359,7 @@ private struct BatteryOverview: View {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
-                        .frame(width: Self.budsWidth, height: 68)
+                        .frame(width: Self.budsWidth, height: 82)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
                 .frame(width: Self.budsWidth)
