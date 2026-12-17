@@ -18,8 +18,8 @@ concurrency:
 jobs:
   build:
     name: Build iOS app (simulator)
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,7 +75,12 @@ jobs:
             -derivedDataPath build-sim \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           UDID=$(xcrun simctl list devices available | grep iPhone | grep -oE '[A-F0-9]{8}-([A-F0-9]{4}-){3}[A-F0-9]{12}' | head -1)
-          test -n "$UDID" || { echo "::error::no iPhone simulator available"; exit 1; }
+          if [ -z "$UDID" ]; then
+            DT=$(xcrun simctl list devicetypes | grep iPhone | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimDeviceType\.[^ )]+')
+            RT=$(xcrun simctl list runtimes | grep iOS | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+')
+            UDID=$(xcrun simctl create "smoke-iphone" "$DT" "$RT")
+            echo "created simulator $UDID ($DT, $RT)"
+          fi
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           APP=$(find build-sim/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "AirRepsStudio.app" -print -quit)
