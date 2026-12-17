@@ -222,8 +222,6 @@ private struct DeviceScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    StatusHeader()
-
                     BatteryOverview(snapshot: snapshot)
 
                     if snapshot.anc?.supported == true, let anc = snapshot.anc {
@@ -412,7 +410,7 @@ private struct BatteryRing: View {
                         .background(AppColor.card, in: Circle())
                 }
             }
-            .frame(width: 48, height: 48)
+            .frame(width: 42, height: 42)
             .animation(.smooth, value: level?.percent)
             Text(level.map { "\($0.percent)%" } ?? "–")
                 .font(.system(size: 16))
@@ -490,7 +488,7 @@ private struct NoiseControlSection: View {
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
                         Text(language.t(mode.label))
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -552,7 +550,7 @@ private struct EqPresetSection: View {
                         }
                         .padding(.leading, 20)
                         .padding(.trailing, 18)
-                        .frame(minHeight: 44)
+                        .frame(minHeight: 48)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
