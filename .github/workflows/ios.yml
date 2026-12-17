@@ -64,3 +64,38 @@ jobs:
           name: AirRepsStudio-unsigned-ipa
           path: ios/AirRepsStudio-unsigned.ipa
           if-no-files-found: error
+      - name: Simulator launch smoke test
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project AirRepsStudio.xcodeproj \
+            -scheme AirRepsStudio \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          UDID=$(xcrun simctl list devices available | grep iPhone | grep -oE '[A-F0-9]{8}-([A-F0-9]{4}-){3}[A-F0-9]{12}' | head -1)
+          test -n "$UDID" || { echo "::error::no iPhone simulator available"; exit 1; }
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build-sim/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "AirRepsStudio.app" -print -quit)
+          xcrun simctl install "$UDID" "$APP"
+          OUT=$(xcrun simctl launch "$UDID" com.airreps.studio)
+          echo "launched: $OUT"
+          PID=$(echo "$OUT" | sed -E 's/.*: ([0-9]+)/\1/')
+          sleep 12
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "smoke test PASSED: app process alive 12s after launch"
+            xcrun simctl terminate "$UDID" com.airreps.studio 2>/dev/null || true
+          else
+            echo "::error::app process died on launch"
+            CRASH=$(ls -t ~/Library/Logs/DiagnosticReports/AirRepsStudio*.ips 2>/dev/null | head -1)
+            if [ -n "$CRASH" ]; then
+              echo "----- crash report: $CRASH -----"
+              cat "$CRASH"
+              echo "----- end crash report -----"
+            else
+              echo "no .ips crash report found in DiagnosticReports"
+            fi
+            exit 1
+          fi
