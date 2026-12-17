@@ -341,7 +341,7 @@ private struct BatteryOverview: View {
                 }
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
-                    Image(systemName: "earbuds.case")
+                    Image(systemName: "airpods.pro")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
                         .frame(height: 64)
