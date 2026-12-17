@@ -321,26 +321,41 @@ private struct BatteryOverview: View {
     let snapshot: NativeSnapshot
 
     var body: some View {
+        let art = DeviceArtwork.forModel(snapshot.modelName)
         HStack(alignment: .center, spacing: 46) {
             VStack(spacing: 10) {
                 Group {
-                    if snapshot.battery?.hasLR == true {
+                    if let art {
+                        Image(art.bud)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 96, height: 64)
+                    } else if snapshot.battery?.hasLR == true {
                         HStack(spacing: 2) {
                             Image(systemName: "earbud.left")
                                 .font(.system(size: 30, weight: .light))
                             Image(systemName: "earbud.right")
                                 .font(.system(size: 30, weight: .light))
                         }
+                        .foregroundStyle(.white)
                     } else {
                         Image(systemName: "headphones")
                             .font(.system(size: 36, weight: .light))
+                            .foregroundStyle(.white)
                     }
                 }
-                .foregroundStyle(.white)
                 .frame(height: 64)
                 BatteryRing(level: budLevel, title: "Earbuds")
             }
-            if caseLevel != nil || snapshot.battery?.hasLR == true {
+            if let caseName = art?.caseImage {
+                VStack(spacing: 10) {
+                    Image(caseName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 96, height: 64)
+                    BatteryRing(level: caseLevel, title: "Case")
+                }
+            } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
