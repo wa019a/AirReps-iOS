@@ -14,3 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "ubuntu runner granted at $(date -u +%H:%M:%S)"
+  intel:
+    runs-on: macos-26-intel
+    steps:
+      - run: |
+          echo "macos-26-intel granted at $(date -u +%H:%M:%S)"
+          sw_vers
+          xcodebuild -version || true
