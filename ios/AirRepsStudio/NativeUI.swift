@@ -248,20 +248,6 @@ private struct DeviceScreen: View {
                                     }
                                     .buttonStyle(.plain)
                                 }
-                                if hasControls, snapshot.eqEditor != nil {
-                                    SettingsDivider()
-                                }
-                                if let editor = snapshot.eqEditor {
-                                    NavigationLink {
-                                        EqEditorScreen(editor: editor,
-                                                       pending: snapshot.pending["eqSlot"] == true)
-                                    } label: {
-                                        SettingsNavRow(title: language.t("Equalizer Studio"),
-                                                       symbol: "slider.horizontal.3",
-                                                       tint: .pink)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
                                 if snapshot.chipset == "yfy" {
                                     SettingsDivider()
                                     NavigationLink {
