@@ -1,0 +1,16 @@
+name: ubuntu smoke
+
+on:
+  push:
+    branches: [ios-shell-prototype]
+    paths: [".github/workflows/ubuntu-smoke.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ubuntu runner granted at $(date -u +%H:%M:%S)"
