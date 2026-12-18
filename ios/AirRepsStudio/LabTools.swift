@@ -294,6 +294,7 @@ struct FlashDumpScreen: View {
     @State private var dumpURL: URL?
     @State private var running = false
     @State private var seconds: Int?
+    @State private var failure: String?
 
     private var presets: [NativeSnapshot.NativeDumpPreset] { snapshot.dumpPresets ?? [] }
 
@@ -303,6 +304,35 @@ struct FlashDumpScreen: View {
 
     var body: some View {
         List {
+            if let failure {
+                Section {
+                    Label(failure, systemImage: "exclamationmark.triangle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(AppColor.warn)
+                }
+            }
+
+            if let dumpURL {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(language.format("Saved %@", dumpURL.lastPathComponent), systemImage: "checkmark.circle.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(AppColor.good)
+                        Text(dumpURL.path)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(AppColor.secondaryText)
+                            .textSelection(.enabled)
+                        ShareLink(item: dumpURL, preview: SharePreview(dumpURL.lastPathComponent)) {
+                            Label(language.t("Share file"), systemImage: "square.and.arrow.up")
+                                .font(.system(size: 15, weight: .semibold))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 34)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+
             if let progress = backend.dumpProgress, running {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
@@ -385,12 +415,6 @@ struct FlashDumpScreen: View {
                         .foregroundStyle(AppColor.good)
                 }
 
-                if let dumpURL {
-                    ShareLink(item: dumpURL, preview: SharePreview(dumpURL.lastPathComponent)) {
-                        Label(language.format("Share %@", dumpURL.lastPathComponent), systemImage: "square.and.arrow.up")
-                            .font(.system(size: 15))
-                    }
-                }
             }
         }
         .listStyle(.insetGrouped)
@@ -405,11 +429,13 @@ struct FlashDumpScreen: View {
         running = true
         dumpURL = nil
         seconds = nil
+        failure = nil
         let startedAt = Date()
         Task {
             defer { running = false }
             guard let data = await backend.dumpFlash(startAddr: Int(preset.startAddr), length: Int(preset.length)) else {
                 backend.dumpProgress = nil
+                failure = backend.lastError ?? language.t("The dump returned no data.")
                 return
             }
             backend.dumpProgress = nil
@@ -418,10 +444,16 @@ struct FlashDumpScreen: View {
             let firmware = (snapshot.firmware ?? "airoha")
                 .replacingOccurrences(of: "[^a-zA-Z0-9.]+", with: "-", options: .regularExpression)
             let address = String(format: "%08X", Int(preset.startAddr))
-            let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("airreps-\(firmware)-\(preset.id)-\(address).bin")
-            try? data.write(to: url)
-            dumpURL = url
+            let name = "airreps-\(firmware)-\(preset.id)-\(address).bin"
+            do {
+                let folder = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
+                                                         appropriateFor: nil, create: true)
+                let url = folder.appendingPathComponent(name)
+                try data.write(to: url, options: .atomic)
+                dumpURL = url
+            } catch {
+                failure = language.format("Could not save the dump: %@", error.localizedDescription)
+            }
         }
     }
 }
