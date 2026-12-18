@@ -487,13 +487,27 @@ private struct NoiseControlSection: View {
                 }
             )) {
                 ForEach(modes) { mode in
-                    Text(language.t(mode.label)).tag(mode.id)
+                    Image(mode.symbol)
+                        .accessibilityLabel(language.t(mode.label))
+                        .tag(mode.id)
                 }
             }
             .pickerStyle(.segmented)
-            .font(.system(size: 13, weight: .semibold))
+            .controlSize(.extraLarge)
             .padding(.horizontal, 16)
             .sensoryFeedback(.selection, trigger: backend.picks["anc"] ?? anc.mode)
+            // One label per segment, in the same equal columns as the control above.
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(modes) { mode in
+                    modeLabel(mode)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 16)
             if backend.pickSpinning.contains("anc") {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -1714,36 +1728,5 @@ private struct SensitivitySlider: View {
             }
         })
         .tint(.green)
-    }
-}
-
-/// Liquid Glass on iOS 26 and later: the group's glass elements blend and morph together. Earlier systems get
-/// the plain content.
-private struct GlassGroup<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        if #available(iOS 26, *) {
-            GlassEffectContainer(spacing: 0) { content }
-        } else {
-            content
-        }
-    }
-}
-
-/// A capsule of Liquid Glass on iOS 26 and later; the solid fill before that.
-private struct GlassCapsule: ViewModifier {
-    let fill: Color
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: .capsule)
-        } else {
-            content.background(fill, in: Capsule())
-        }
     }
 }
