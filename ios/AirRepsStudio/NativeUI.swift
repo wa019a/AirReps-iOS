@@ -665,6 +665,9 @@ private struct ControlsScreen: View {
     /// Optimistic values between tap and the next snapshot arriving.
     @State private var overrides: [String: NativeControl.Value] = [:]
     @State private var pending: Set<String> = []
+    /// Pending for longer than a moment: only then does the row show a spinner.
+    @State private var spinning: Set<String> = []
+    @State private var generation: [String: Int] = [:]
 
     var body: some View {
         List {
@@ -726,6 +729,11 @@ private struct ControlsScreen: View {
         .contentMargins(.bottom, 96, for: .scrollContent)
         .navigationTitle(language.t("Controls & Gestures"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// What a row shows: the value the user just set, until the buds report it back.
+    private func current(_ key: String) -> NativeControl.Value? {
+        overrides[key] ?? control(for: key)?.value
     }
 
     // MARK: Row models
@@ -852,8 +860,7 @@ private struct ControlsScreen: View {
     // MARK: Rows
 
     private func toggleRow(_ model: ToggleRowModel) -> some View {
-        let control = self.control(for: model.key)
-        let isPending = pending.contains(model.key)
+        let isPending = spinning.contains(model.key)
         return HStack(spacing: 14) {
             Image(systemName: model.symbol)
                 .font(.system(size: 15, weight: .medium))
@@ -867,12 +874,11 @@ private struct ControlsScreen: View {
                 ProgressView().controlSize(.small)
             }
             Toggle(language.t(model.title), isOn: Binding(
-                get: { control?.value.boolValue ?? false },
+                get: { current(model.key)?.boolValue ?? false },
                 set: { write(model.key, .bool($0)) }
             ))
             .labelsHidden()
             .tint(.green)
-            .disabled(isPending)
         }
         .padding(.vertical, 4)
     }
@@ -881,11 +887,10 @@ private struct ControlsScreen: View {
                               title: String,
                               options: [(value: NativeControl.Value, label: String)],
                               symbol: String) -> some View {
-        let control = self.control(for: key)
-        let isPending = pending.contains(key)
+        let isPending = spinning.contains(key)
         let fallback = options.first!.value
         let selection = Binding<NativeControl.Value>(
-            get: { control?.value ?? fallback },
+            get: { current(key) ?? fallback },
             set: { write(key, $0) }
         )
         return VStack(alignment: .leading, spacing: 10) {
@@ -906,14 +911,12 @@ private struct ControlsScreen: View {
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(isPending)
         }
         .padding(.vertical, 6)
     }
 
     private func sliderRow(_ model: SliderRowModel) -> some View {
-        let control = self.control(for: model.key)
-        let isPending = pending.contains(model.key)
+        let isPending = spinning.contains(model.key)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
                 Image(systemName: "slider.horizontal.3")
@@ -924,14 +927,15 @@ private struct ControlsScreen: View {
                     .font(.system(size: 16))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("\(Int(control?.value.numberValue ?? 0))%")
+                Text("\(Int(current(model.key)?.numberValue ?? 0))%")
                     .font(.system(size: 14))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(AppColor.secondaryText)
                 if isPending { ProgressView().controlSize(.small) }
             }
             SensitivitySlider(
-                value: control?.value.numberValue ?? 0,
+                value: current(model.key)?.numberValue ?? 0,
                 range: model.range,
                 onChange: { write(model.key, .number($0), deferred: true) },
                 onRelease: { write(model.key, .number($0)) }
@@ -947,7 +951,7 @@ private struct ControlsScreen: View {
             sliderCommitter[key] = value
             sliderCommitTasks[key]?.cancel()
             let task = Task {
-                try? await Task.sleep(nanoseconds: 120_000_000)
+                try? await Task.sleep(nanoseconds: 60_000_000)
                 guard !Task.isCancelled else { return }
                 commit(key, sliderCommitter[key] ?? value)
             }
@@ -963,17 +967,33 @@ private struct ControlsScreen: View {
     @State private var sliderCommitTasks: [String: Task<Void, Never>] = [:]
 
     private func commit(_ key: String, _ value: NativeControl.Value) {
+        // The row shows the new value at once; the spinner follows only if the buds take a moment.
+        let token = (generation[key] ?? 0) + 1
+        generation[key] = token
         overrides[key] = value
         pending.insert(key)
         Task {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if generation[key] == token, pending.contains(key) { spinning.insert(key) }
+        }
+        Task {
             await backend.setControl(key, value)
             for _ in 0..<30 {
-                if backend.snapshot?.controls?[key]?.value == value { break }
+                if let reported = backend.snapshot?.controls?[key]?.value, Self.matches(reported, value) { break }
                 try? await Task.sleep(nanoseconds: 100_000_000)
             }
+            // A newer change to this key owns the row now; leave its state alone.
+            guard generation[key] == token else { return }
             pending.remove(key)
+            spinning.remove(key)
             overrides[key] = nil
         }
+    }
+
+    /// Numbers within a unit count as the same value: the buds round to whole steps.
+    private static func matches(_ reported: NativeControl.Value, _ sent: NativeControl.Value) -> Bool {
+        if let a = reported.numberValue, let b = sent.numberValue { return abs(a - b) <= 1 }
+        return reported == sent
     }
 }
 
