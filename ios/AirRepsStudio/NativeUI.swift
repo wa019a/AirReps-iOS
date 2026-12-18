@@ -350,7 +350,8 @@ private struct BatteryOverview: View {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Self.caseWidth, height: Self.artHeight)
+                        .frame(width: Self.caseWidth, height: 125)
+                        .frame(height: Self.artHeight)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
                 .frame(width: Self.caseWidth)
