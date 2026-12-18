@@ -319,8 +319,8 @@ private struct BatteryOverview: View {
     private static let budsScreenFraction: CGFloat = 0.25
     private static let caseScreenFraction: CGFloat = 0.70
     private static let caseCenterY: CGFloat = 62.5
-    private static let ringTopY: CGFloat = 108
-    private static let blockHeight: CGFloat = 176
+    private static let ringTopY: CGFloat = 136
+    private static let blockHeight: CGFloat = 204
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
@@ -479,57 +479,18 @@ private struct NoiseControlSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Listening Mode")
-            VStack(spacing: 8) {
-                GlassGroup {
-                HStack(spacing: 0) {
-                    ForEach(modes) { mode in
-                        let selected = (backend.picks["anc"] ?? anc.mode) == mode.id
-                        Button {
-                            backend.pick("anc", mode.id, send: { await backend.setAncMode(mode.id) }, confirmed: { backend.snapshot?.anc?.mode == mode.id })
-                        } label: {
-                            Image(mode.symbol)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 20, height: 20)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                            .frame(height: 56)
-                                .background {
-                                    if selected {
-                                        if #available(iOS 26, *) {
-                                            Capsule().fill(Color.clear)
-                                                .glassEffect(.regular.interactive(), in: .capsule)
-                                                .glassEffectID("selection", in: selectionSpace)
-                                                .padding(2)
-                                        } else {
-                                            Capsule().fill(Color.black).padding(2)
-                                                .matchedGeometryEffect(id: "selection", in: selectionSpace)
-                                        }
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(language.t(mode.label))
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
+            Picker(language.t("Listening Mode"), selection: Binding(
+                get: { backend.picks["anc"] ?? anc.mode ?? "off" },
+                set: { id in
+                    backend.pick("anc", id, send: { await backend.setAncMode(id) },
+                                 confirmed: { backend.snapshot?.anc?.mode == id })
                 }
-                }
-                .modifier(GlassCapsule(fill: AppColor.capsule))
-                .animation(.smooth(duration: 0.35), value: backend.picks["anc"] ?? anc.mode)
-
-                HStack(alignment: .top, spacing: 2) {
-                    ForEach(modes) { mode in
-                        modeLabel(mode)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity)
-                    }
+            )) {
+                ForEach(modes) { mode in
+                    Text(language.t(mode.label)).tag(mode.id)
                 }
             }
+            .pickerStyle(.segmented)
             .padding(.horizontal, 16)
             .sensoryFeedback(.selection, trigger: backend.picks["anc"] ?? anc.mode)
             if backend.pickSpinning.contains("anc") {
@@ -702,6 +663,8 @@ private struct ControlsScreen: View {
     /// Pending for longer than a moment: only then does the row show a spinner.
     @State private var spinning: Set<String> = []
     @State private var generation: [String: Int] = [:]
+    /// The level under the finger while a slider is dragged, shown at once.
+    @State private var dragLevels: [String: Double] = [:]
 
     var body: some View {
         List {
@@ -961,7 +924,7 @@ private struct ControlsScreen: View {
                     .font(.system(size: 16))
                     .foregroundStyle(.white)
                 Spacer()
-                Text("\(Int(current(model.key)?.numberValue ?? 0))%")
+                Text("\(Int(dragLevels[model.key] ?? current(model.key)?.numberValue ?? 0))%")
                     .font(.system(size: 14))
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -971,8 +934,14 @@ private struct ControlsScreen: View {
             SensitivitySlider(
                 value: current(model.key)?.numberValue ?? 0,
                 range: model.range,
-                onChange: { write(model.key, .number($0), deferred: true) },
-                onRelease: { write(model.key, .number($0)) }
+                onChange: { value in
+                    dragLevels[model.key] = value
+                    write(model.key, .number(value), deferred: true)
+                },
+                onRelease: { value in
+                    dragLevels[model.key] = nil
+                    write(model.key, .number(value))
+                }
             )
         }
         .padding(.vertical, 6)
