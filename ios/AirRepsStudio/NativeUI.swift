@@ -314,6 +314,8 @@ private struct BatteryOverview: View {
     private static let caseToBudsWidthRatio: CGFloat = 278.0 / 160.0
     private static let budsWidth: CGFloat = 104
     private static let caseWidth: CGFloat = budsWidth * caseToBudsWidthRatio
+    /// One artwork height for buds and case, so both rings sit on the same line.
+    private static let artHeight: CGFloat = 130
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
@@ -339,7 +341,7 @@ private struct BatteryOverview: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .frame(width: Self.budsWidth, height: 82)
+                .frame(width: Self.budsWidth, height: Self.artHeight)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
             .frame(width: Self.budsWidth)
@@ -348,7 +350,7 @@ private struct BatteryOverview: View {
                     Image(caseName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: Self.caseWidth, height: 125)
+                        .frame(width: Self.caseWidth, height: Self.artHeight)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
                 .frame(width: Self.caseWidth)
@@ -357,7 +359,7 @@ private struct BatteryOverview: View {
                     Image(systemName: "earbuds.case")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(.white)
-                        .frame(width: Self.budsWidth, height: 82)
+                        .frame(width: Self.budsWidth, height: Self.artHeight)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
                 .frame(width: Self.budsWidth)
@@ -491,6 +493,7 @@ private struct NoiseControlSection: View {
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
+                            .minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity)
                     }
                 }
