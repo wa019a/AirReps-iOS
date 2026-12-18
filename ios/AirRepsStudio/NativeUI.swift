@@ -456,9 +456,9 @@ private struct NoiseControlSection: View {
             VStack(spacing: 7) {
                 HStack(spacing: 0) {
                     ForEach(modes) { mode in
-                        let selected = anc.mode == mode.id
+                        let selected = (backend.picks["anc"] ?? anc.mode) == mode.id
                         Button {
-                            Task { await backend.setAncMode(mode.id) }
+                            backend.pick("anc", mode.id, send: { await backend.setAncMode(mode.id) }, confirmed: { backend.snapshot?.anc?.mode == mode.id })
                         } label: {
                             Image(mode.symbol)
                                 .resizable()
@@ -476,14 +476,13 @@ private struct NoiseControlSection: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(pending)
                         .accessibilityLabel(language.t(mode.label))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
                 .padding(3)
                 .background(AppColor.capsule, in: Capsule())
-                .animation(.smooth(duration: 0.35), value: anc.mode)
+                .animation(.smooth(duration: 0.35), value: backend.picks["anc"] ?? anc.mode)
 
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
@@ -497,8 +496,8 @@ private struct NoiseControlSection: View {
                 }
             }
             .padding(.horizontal, 18)
-            .sensoryFeedback(.selection, trigger: anc.mode)
-            if pending {
+            .sensoryFeedback(.selection, trigger: backend.picks["anc"] ?? anc.mode)
+            if backend.pickSpinning.contains("anc") {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
                     Text(language.t("Applying…"))
@@ -522,9 +521,9 @@ private struct EqPresetSection: View {
             SectionHeading("Equalizer")
             SettingsGroup {
                 ForEach(eq.presets) { preset in
-                    let selected = eq.current == preset.id
+                    let selected = (backend.picks["eq"].flatMap(Int.init) ?? eq.current) == preset.id
                     Button {
-                        Task { await backend.setEqPreset(preset.id) }
+                        backend.pick("eq", String(preset.id), send: { await backend.setEqPreset(preset.id) }, confirmed: { backend.snapshot?.eq?.current == preset.id })
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "checkmark")
@@ -539,7 +538,7 @@ private struct EqPresetSection: View {
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
-                            if pending, !selected {
+                            if backend.pickSpinning.contains("eq"), !selected {
                                 ProgressView().controlSize(.small)
                             }
                             if selected {

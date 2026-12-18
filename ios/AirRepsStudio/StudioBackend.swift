@@ -176,6 +176,32 @@ struct NativeDumpProgress: Decodable {
 @MainActor
 final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     @Published var snapshot: NativeSnapshot?
+
+    /// Picks shown before the buds confirm them (ANC mode, EQ preset), keyed by control. Shown at once; the spinner
+    /// follows only if the buds take a moment; a newer pick on the same key wins.
+    @Published var picks: [String: String] = [:]
+    @Published var pickSpinning: Set<String> = []
+    private var pickGeneration: [String: Int] = [:]
+
+    func pick(_ key: String, _ id: String, send: @escaping () async -> Void, confirmed: @escaping () -> Bool) {
+        let token = (pickGeneration[key] ?? 0) + 1
+        pickGeneration[key] = token
+        picks[key] = id
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if pickGeneration[key] == token, picks[key] != nil { pickSpinning.insert(key) }
+        }
+        Task { @MainActor in
+            await send()
+            for _ in 0..<30 {
+                if confirmed() { break }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            guard pickGeneration[key] == token else { return }
+            picks[key] = nil
+            pickSpinning.remove(key)
+        }
+    }
     @Published var isReady = false
     /// The error the user dismissed with the banner's X. Errors from the web bridge live in the
     /// snapshot, so clearing `lastError` alone never hides them.
