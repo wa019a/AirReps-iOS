@@ -455,7 +455,7 @@ private struct NoiseControlSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Listening Mode")
-            VStack(spacing: 7) {
+            VStack(spacing: 8) {
                 GlassGroup {
                 HStack(spacing: 0) {
                     ForEach(modes) { mode in
@@ -466,19 +466,19 @@ private struct NoiseControlSection: View {
                             Image(mode.symbol)
                                 .resizable()
                                 .scaledToFit()
-                                .frame(width: 28, height: 28)
+                                .frame(width: 20, height: 20)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                            .frame(height: 64)
+                            .frame(height: 56)
                                 .background {
                                     if selected {
                                         if #available(iOS 26, *) {
                                             Capsule().fill(Color.clear)
                                                 .glassEffect(.regular.interactive(), in: .capsule)
                                                 .glassEffectID("selection", in: selectionSpace)
-                                                .padding(3)
+                                                .padding(2)
                                         } else {
-                                            Capsule().fill(Color.black).padding(3)
+                                            Capsule().fill(Color.black).padding(2)
                                                 .matchedGeometryEffect(id: "selection", in: selectionSpace)
                                         }
                                     }
@@ -491,14 +491,14 @@ private struct NoiseControlSection: View {
                     }
                 }
                 }
-                .padding(3)
                 .modifier(GlassCapsule(fill: AppColor.capsule))
                 .animation(.smooth(duration: 0.35), value: backend.picks["anc"] ?? anc.mode)
 
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
-                        Text(language.t(mode.label))
-                            .font(.system(size: 14, weight: .medium))
+                        Text(mode.id == "transparency" && language.t("Transparency") == "Transparency"
+                             ? "Trans-\nparency" : language.t(mode.label))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -507,7 +507,7 @@ private struct NoiseControlSection: View {
                     }
                 }
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
             .sensoryFeedback(.selection, trigger: backend.picks["anc"] ?? anc.mode)
             if backend.pickSpinning.contains("anc") {
                 HStack(spacing: 8) {
