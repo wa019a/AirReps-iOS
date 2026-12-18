@@ -21,6 +21,8 @@ targets:
         NSBluetoothAlwaysUsageDescription: AirReps Studio talks to your earbuds over Bluetooth LE.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.wa019a.airrepsstudio
