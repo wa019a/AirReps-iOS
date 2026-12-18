@@ -81,7 +81,7 @@ struct EqEditorScreen: View {
                         .contentTransition(.opacity)
                 }
                 .buttonStyle(PressFeedbackButtonStyle())
-                .listRowSeparatorLeading(0)
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
 
                 Button {
@@ -95,7 +95,7 @@ struct EqEditorScreen: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PressFeedbackButtonStyle())
-                .listRowSeparatorLeading(0)
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             }
 
@@ -130,7 +130,7 @@ struct EqEditorScreen: View {
                 .buttonStyle(PressFeedbackButtonStyle())
                 .foregroundStyle(.tint)
                 .disabled(currentPending)
-                .listRowSeparatorLeading(0)
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
 
                 Text(language.format("Writes the curve to flash NVKEY slot %d on both buds and activates it — it survives reboots.", slot))
@@ -370,7 +370,7 @@ private struct PresetRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressFeedbackButtonStyle())
-        .listRowSeparatorLeading(0)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
     }
 }

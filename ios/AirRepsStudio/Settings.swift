@@ -473,7 +473,7 @@ struct BackupScreen: View {
                     }
                     .buttonStyle(BackupActionButtonStyle())
                     .disabled(working)
-                    .listRowSeparatorLeading(0)
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
 
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -485,7 +485,7 @@ struct BackupScreen: View {
                     }
                     .buttonStyle(BackupActionButtonStyle())
                     .disabled(working)
-                    .listRowSeparatorLeading(0)
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
 
                     if let result {
                         Text(language.t(result))
