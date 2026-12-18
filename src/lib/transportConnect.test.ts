@@ -110,6 +110,7 @@ describe("connect failures carry their reason", () => {
         { services: [AIROHA_GATT_SERVICE_UUID] },
         { services: [HUILIAN_GATT_SERVICE_UUID] },
         { namePrefix: "AirPods" },
+        { namePrefix: "cc" },
       ],
       optionalServices: [AIROHA_GATT_SERVICE_UUID, HUILIAN_GATT_SERVICE_UUID],
     });

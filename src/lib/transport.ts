@@ -481,6 +481,7 @@ export const BLE_SCAN_FILTERS: ReadonlyArray<{
   { services: [AIROHA_GATT_SERVICE_UUID] },
   { services: [HUILIAN_GATT_SERVICE_UUID] },
   { namePrefix: "AirPods" },
+  { namePrefix: "cc" },
 ];
 
 class BleStageTimeoutError extends ConnectError {
