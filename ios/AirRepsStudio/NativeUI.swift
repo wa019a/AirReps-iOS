@@ -666,6 +666,9 @@ private struct ControlsScreen: View {
     @State private var generation: [String: Int] = [:]
     /// The level under the finger while a slider is dragged, shown at once.
     @State private var dragLevels: [String: Double] = [:]
+    /// The newest value waiting to go to the buds, per control, and the controls with a sender running.
+    @State private var queued: [String: NativeControl.Value] = [:]
+    @State private var sending: Set<String> = []
 
     var body: some View {
         List {
@@ -948,57 +951,43 @@ private struct ControlsScreen: View {
         .padding(.vertical, 6)
     }
 
-    /// Slider changes are sent while the finger moves, at a short debounce interval. Release cancels
-    /// the pending timer and sends the final value immediately.
+    /// Every change goes to the buds through one sender per control. The newest value is always the next one sent,
+    /// so a slider never queues a backlog of old positions behind the buds' replies.
     private func write(_ key: String, _ value: NativeControl.Value, deferred: Bool = false) {
-        if deferred {
-            sliderCommitter[key] = value
-            sliderCommitTasks[key]?.cancel()
-            let task = Task {
-                try? await Task.sleep(nanoseconds: 60_000_000)
-                guard !Task.isCancelled else { return }
-                commit(key, sliderCommitter[key] ?? value)
-            }
-            sliderCommitTasks[key] = task
-        } else {
-            sliderCommitTasks[key]?.cancel()
-            sliderCommitTasks[key] = nil
-            commit(key, value)
-        }
+        overrides[key] = value
+        queued[key] = value
+        if !sending.contains(key) { sendLatest(key) }
     }
 
-    @State private var sliderCommitter: [String: NativeControl.Value] = [:]
-    @State private var sliderCommitTasks: [String: Task<Void, Never>] = [:]
-
-    private func commit(_ key: String, _ value: NativeControl.Value) {
-        // The row shows the new value at once; the spinner follows only if the buds take a moment.
-        let token = (generation[key] ?? 0) + 1
-        generation[key] = token
-        overrides[key] = value
-        pending.insert(key)
+    private func sendLatest(_ key: String) {
+        sending.insert(key)
+        // The spinner is only for writes that take a moment; a drag never shows one.
         Task {
             try? await Task.sleep(nanoseconds: 350_000_000)
-            if generation[key] == token, pending.contains(key) { spinning.insert(key) }
+            if sending.contains(key) { spinning.insert(key) }
         }
         Task {
-            let accepted = await backend.setControl(key, value)
-            if !accepted {
-                // Refused: the row goes back to what the buds report.
-                guard generation[key] == token else { return }
-                pending.remove(key)
-                spinning.remove(key)
-                overrides[key] = nil
-                return
+            var lastSent: NativeControl.Value?
+            while let value = queued[key] {
+                queued[key] = nil
+                lastSent = value
+                if !(await backend.setControl(key, value)) {
+                    // Refused: the row goes back to what the buds report.
+                    queued[key] = nil
+                    overrides[key] = nil
+                    break
+                }
             }
-            for _ in 0..<30 {
-                if let reported = backend.snapshot?.controls?[key]?.value, Self.matches(reported, value) { break }
-                try? await Task.sleep(nanoseconds: 100_000_000)
-            }
-            // A newer change to this key owns the row now; leave its state alone.
-            guard generation[key] == token else { return }
-            pending.remove(key)
+            sending.remove(key)
             spinning.remove(key)
-            overrides[key] = nil
+            guard let lastSent, queued[key] == nil else { return }
+            // Keep the value shown until the buds report it, or give up and show what they report.
+            for _ in 0..<30 {
+                if let reported = backend.snapshot?.controls?[key]?.value, Self.matches(reported, lastSent) { break }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if sending.contains(key) { return }
+            }
+            if !sending.contains(key), queued[key] == nil { overrides[key] = nil }
         }
     }
 
