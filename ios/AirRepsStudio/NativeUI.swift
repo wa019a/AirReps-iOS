@@ -316,6 +316,8 @@ private struct BatteryOverview: View {
     private static let caseWidth: CGFloat = budsWidth * caseToBudsWidthRatio
     /// One artwork height for buds and case, so both rings sit on the same line.
     private static let artHeight: CGFloat = 130
+    /// Artwork, gap, ring, gap and label: every column is exactly this tall, so both rings sit at the same y.
+    private static let columnHeight: CGFloat = artHeight + 10 + 42 + 4 + 22
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
@@ -344,7 +346,7 @@ private struct BatteryOverview: View {
                 .frame(width: Self.budsWidth, height: Self.artHeight)
                 BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
             }
-            .frame(width: Self.budsWidth)
+            .frame(width: Self.budsWidth, height: Self.columnHeight, alignment: .top)
             if let caseName = art?.caseImage {
                 VStack(spacing: 10) {
                     Image(caseName)
@@ -354,7 +356,7 @@ private struct BatteryOverview: View {
                         .frame(height: Self.artHeight)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: Self.caseWidth)
+                .frame(width: Self.caseWidth, height: Self.columnHeight, alignment: .top)
             } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
                 VStack(spacing: 10) {
                     Image(systemName: "earbuds.case")
@@ -363,7 +365,7 @@ private struct BatteryOverview: View {
                         .frame(width: Self.budsWidth, height: Self.artHeight)
                     BatteryRing(level: caseLevel, title: "Case")
                 }
-                .frame(width: Self.budsWidth)
+                .frame(width: Self.budsWidth, height: Self.columnHeight, alignment: .top)
             }
         }
         .frame(maxWidth: .infinity)
@@ -419,6 +421,7 @@ private struct BatteryRing: View {
                 .font(.system(size: 16))
                 .foregroundStyle(AppColor.secondaryText)
                 .contentTransition(.numericText())
+                .frame(height: 22)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(language.t(title))
