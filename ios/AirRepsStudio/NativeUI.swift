@@ -456,6 +456,7 @@ private struct NoiseControlSection: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Listening Mode")
             VStack(spacing: 7) {
+                GlassGroup {
                 HStack(spacing: 0) {
                     ForEach(modes) { mode in
                         let selected = (backend.picks["anc"] ?? anc.mode) == mode.id
@@ -471,8 +472,15 @@ private struct NoiseControlSection: View {
                             .frame(height: 64)
                                 .background {
                                     if selected {
-                                        Capsule().fill(Color.black).padding(3)
-                                            .matchedGeometryEffect(id: "selection", in: selectionSpace)
+                                        if #available(iOS 26, *) {
+                                            Capsule().fill(Color.clear)
+                                                .glassEffect(.regular.interactive(), in: .capsule)
+                                                .glassEffectID("selection", in: selectionSpace)
+                                                .padding(3)
+                                        } else {
+                                            Capsule().fill(Color.black).padding(3)
+                                                .matchedGeometryEffect(id: "selection", in: selectionSpace)
+                                        }
                                     }
                                 }
                                 .contentShape(Rectangle())
@@ -482,8 +490,9 @@ private struct NoiseControlSection: View {
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+                }
                 .padding(3)
-                .background(AppColor.capsule, in: Capsule())
+                .modifier(GlassCapsule(fill: AppColor.capsule))
                 .animation(.smooth(duration: 0.35), value: backend.picks["anc"] ?? anc.mode)
 
                 HStack(alignment: .top, spacing: 2) {
@@ -1715,5 +1724,36 @@ private struct SensitivitySlider: View {
             }
         })
         .tint(.green)
+    }
+}
+
+/// Liquid Glass on iOS 26 and later: the group's glass elements blend and morph together. Earlier systems get
+/// the plain content.
+private struct GlassGroup<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: 0) { content }
+        } else {
+            content
+        }
+    }
+}
+
+/// A capsule of Liquid Glass on iOS 26 and later; the solid fill before that.
+private struct GlassCapsule: ViewModifier {
+    let fill: Color
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.glassEffect(.regular, in: .capsule)
+        } else {
+            content.background(fill, in: Capsule())
+        }
     }
 }
