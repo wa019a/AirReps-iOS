@@ -183,7 +183,7 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     @Published var pickSpinning: Set<String> = []
     private var pickGeneration: [String: Int] = [:]
 
-    func pick(_ key: String, _ id: String, send: @escaping () async -> Void, confirmed: @escaping () -> Bool) {
+    func pick(_ key: String, _ id: String, send: @escaping () async -> Bool, confirmed: @escaping () -> Bool) {
         let token = (pickGeneration[key] ?? 0) + 1
         pickGeneration[key] = token
         picks[key] = id
@@ -192,7 +192,14 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
             if pickGeneration[key] == token, picks[key] != nil { pickSpinning.insert(key) }
         }
         Task { @MainActor in
-            await send()
+            let accepted = await send()
+            // The buds refused the command: show the old value again at once.
+            if !accepted {
+                guard pickGeneration[key] == token else { return }
+                picks[key] = nil
+                pickSpinning.remove(key)
+                return
+            }
             for _ in 0..<30 {
                 if confirmed() { break }
                 try? await Task.sleep(nanoseconds: 100_000_000)
@@ -361,22 +368,26 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
         do { try await call("findBuds", [enable, target, blink]) } catch { lastError = error.localizedDescription }
     }
 
-    func setAncMode(_ mode: String) async {
-        do { try await call("setAncMode", [mode]) } catch { lastError = error.localizedDescription }
+    /// Returns false when the buds did not accept the command, so the caller can revert what it showed.
+    @discardableResult
+    func setAncMode(_ mode: String) async -> Bool {
+        do { try await call("setAncMode", [mode]); return true } catch { lastError = error.localizedDescription; return false }
     }
 
-    func setEqPreset(_ id: Int) async {
-        do { try await call("setEqPreset", [id]) } catch { lastError = error.localizedDescription }
+    @discardableResult
+    func setEqPreset(_ id: Int) async -> Bool {
+        do { try await call("setEqPreset", [id]); return true } catch { lastError = error.localizedDescription; return false }
     }
 
-    func setControl(_ key: String, _ value: NativeControl.Value) async {
+    @discardableResult
+    func setControl(_ key: String, _ value: NativeControl.Value) async -> Bool {
         let argument: Any
         switch value {
         case .bool(let bool): argument = bool
         case .number(let number): argument = number
         case .string(let string): argument = string
         }
-        do { try await call("setControl", [key, argument]) } catch { lastError = error.localizedDescription }
+        do { try await call("setControl", [key, argument]); return true } catch { lastError = error.localizedDescription; return false }
     }
 
     /// Write the 10-band parametric EQ gains (dB) and preview them live on the buds.

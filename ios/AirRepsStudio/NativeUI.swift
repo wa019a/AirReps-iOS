@@ -491,6 +491,7 @@ private struct NoiseControlSection: View {
                 }
             }
             .pickerStyle(.segmented)
+            .font(.system(size: 13, weight: .semibold))
             .padding(.horizontal, 16)
             .sensoryFeedback(.selection, trigger: backend.picks["anc"] ?? anc.mode)
             if backend.pickSpinning.contains("anc") {
@@ -980,7 +981,15 @@ private struct ControlsScreen: View {
             if generation[key] == token, pending.contains(key) { spinning.insert(key) }
         }
         Task {
-            await backend.setControl(key, value)
+            let accepted = await backend.setControl(key, value)
+            if !accepted {
+                // Refused: the row goes back to what the buds report.
+                guard generation[key] == token else { return }
+                pending.remove(key)
+                spinning.remove(key)
+                overrides[key] = nil
+                return
+            }
             for _ in 0..<30 {
                 if let reported = backend.snapshot?.controls?[key]?.value, Self.matches(reported, value) { break }
                 try? await Task.sleep(nanoseconds: 100_000_000)
