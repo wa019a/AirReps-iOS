@@ -289,8 +289,15 @@ private struct HearingTestFlow: View {
                     .font(.system(size: 15))
                     .foregroundStyle(AppColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                let boosted = test.gains.filter { $0 > 0 }
+                if let top = boosted.max() {
+                    Text(language.format("%d bands boosted, up to +%d dB", boosted.count, Int(top.rounded())))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(AppColor.accent)
+                        .monospacedDigit()
+                }
                 GainBars(gains: test.gains)
-                    .frame(height: 150)
+                    .frame(height: 170)
                     .frame(maxWidth: .infinity)
                     .padding(12)
                     .background(AppColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -306,10 +313,12 @@ private struct HearingTestFlow: View {
                         Spacer()
                         Text(language.format("Strength %d%%", Int((test.strength * 100).rounded())))
                             .monospacedDigit()
+                            .contentTransition(.numericText())
                             .foregroundStyle(AppColor.secondaryText)
                     }
                     Slider(value: Binding(get: { test.strength }, set: { test.strength = $0 }),
                            in: 0...1, step: 0.1)
+                        .sensoryFeedback(.selection, trigger: Int((test.strength * 10).rounded()))
                     Text(language.t("20 % is the starting point: a fixed EQ also lifts loud sounds, so it compensates less than a hearing aid."))
                         .font(.system(size: 12))
                         .foregroundStyle(AppColor.secondaryText)
@@ -397,15 +406,24 @@ private struct GainBars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 7) {
             ForEach(gains.indices, id: \.self) { index in
-                VStack(spacing: 5) {
+                let boost = gains[index]
+                VStack(spacing: 4) {
+                    Text(boost > 0 ? String(format: "+%.0f", boost) : " ")
+                        .font(.system(size: 10, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(AppColor.accent)
                     Capsule()
-                        .fill(gains[index] == 0 ? AppColor.capsule : AppColor.accent)
-                        .frame(height: max(2, gains[index] / HearingProfile.maxBoost * 110))
+                        .fill(boost == 0 ? AppColor.capsule : AppColor.accent)
+                        .frame(height: max(2, boost / HearingProfile.maxBoost * 110))
                     Text(Self.label(HearingProfile.bandFrequencies[index]))
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(AppColor.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(boost > 0
+                    ? "\(Self.label(HearingProfile.bandFrequencies[index])): plus \(Int(boost.rounded())) decibels"
+                    : "\(Self.label(HearingProfile.bandFrequencies[index])): no boost")
             }
         }
     }

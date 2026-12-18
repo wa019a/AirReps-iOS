@@ -25,7 +25,6 @@ struct EqEditorScreen: View {
         currentPending = pending
         _gains = State(initialValue: editor.bands.map(\.gain))
         _curveName = State(initialValue: editor.name)
-        _tuning = State(initialValue: PersonalTuningStore.load())
     }
 
     var body: some View {
@@ -149,7 +148,7 @@ struct EqEditorScreen: View {
         .navigationTitle(language.t("Equalizer"))
         .navigationBarTitleDisplayMode(.inline)
         // Returning from the hearing test: pick up the stored result.
-        .onAppear { tuning = PersonalTuningStore.load() }
+        .onAppear { tuning = PersonalTuningStore.load(for: backend.tuningKey) }
         .alert(language.t("Import EQ code"), isPresented: $importPresented) {
             TextField("AIRREPS-EQ1:…", text: $importText)
             Button(language.t("Import")) {
@@ -291,7 +290,7 @@ struct EqEditorScreen: View {
         guard var profile = tuning else { return }
         profile.enabled = on
         tuning = profile
-        PersonalTuningStore.save(profile)
+        PersonalTuningStore.save(profile, for: backend.tuningKey)
         applyTuning()
     }
 
@@ -299,7 +298,7 @@ struct EqEditorScreen: View {
         guard var profile = tuning else { return }
         profile.strength = value
         tuning = profile
-        PersonalTuningStore.save(profile)
+        PersonalTuningStore.save(profile, for: backend.tuningKey)
     }
 
     /// All bands fit the width at once: each column takes an equal share, no scrolling.

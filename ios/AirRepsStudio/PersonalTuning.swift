@@ -331,13 +331,10 @@ struct TuningProfile: Codable, Equatable {
     /// Ten band offsets (0…`HearingProfile.maxBoost` dB) laid over the curve.
     var offsets: [Double] { HearingProfile.gains(left: left, right: right, strength: strength) }
 
-    /// The curve that plays: the offsets added to `base`. Unclamped here on purpose — the buds' own gain limit
-    /// (−12…+12 dB, RaceKit's `AirohaPEQ.gainRange`) applies where the curve is sent, and the bridge clamps there.
+    /// The curve that plays: the offsets laid over `base` by `TuningLayer`, which clamps to the EQ's ±12 dB.
     func applied(to base: [Double]) -> [Double] {
-        guard enabled, left.count == HearingProfile.frequencies.count, right.count == HearingProfile.frequencies.count,
-              base.count == HearingProfile.bandFrequencies.count else { return base }
-        let extra = offsets
-        return zip(base, extra).map { $0 + $1 }
+        guard enabled else { return base }
+        return TuningLayer.apply(offsets, to: base)
     }
 
     /// Largest loss at 250/500 Hz when the low pitches were heard clearly worse (their boost stays limited).
@@ -350,23 +347,53 @@ struct TuningProfile: Codable, Equatable {
     }
 }
 
-enum PersonalTuningStore {
-    private static let key = "personalTuning.profile"
+/// Personal Tuning laid over a 10-band curve: adds the offsets band by band, clamped to the EQ's ±12 dB.
+/// Ported from upstream `applyTuningLayer` (src/lib/personalTuning.ts). Bands within 1/3 octave of each other
+/// share the offset, so a boost is not added once per overlapping band.
+enum TuningLayer {
+    static let gainLimit = 12.0
+    static let overlapOctaves = 1.0 / 3.0
 
-    static func load() -> TuningProfile? {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+    static func apply(_ offsets: [Double], to base: [Double], amount: Double = 1) -> [Double] {
+        let bands = HearingProfile.bandFrequencies
+        guard base.count == bands.count, offsets.count == bands.count else { return base }
+        let k = min(max(amount.isFinite ? amount : 0, 0), 1)
+        if k == 0 { return base }
+        return bands.indices.map { i in
+            let sharing = bands.filter { abs(log2($0 / bands[i])) < overlapOctaves }.count
+            let add = offsets[i] * k / Double(max(sharing, 1))
+            if abs(add) < 0.05 { return base[i] }
+            return min(max(base[i] + add, -gainLimit), gainLimit)
+        }
+    }
+}
+
+/// Stored results, one per pair of earbuds: keyed by both bud serials, so each pair keeps its own tuning.
+enum PersonalTuningStore {
+    private static let prefix = "airreps.tuning.v1."
+
+    /// Storage key from the bud serials; nil when neither bud reports one (nothing is stored then).
+    static func deviceKey(serialLeft: String?, serialRight: String?) -> String? {
+        let parts = [serialLeft, serialRight].map { ($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard parts.contains(where: { !$0.isEmpty }) else { return nil }
+        return parts.joined(separator: "|")
+    }
+
+    static func load(for key: String?) -> TuningProfile? {
+        guard let key, let data = UserDefaults.standard.data(forKey: prefix + key) else { return nil }
         return try? JSONDecoder().decode(TuningProfile.self, from: data)
     }
 
-    static func save(_ profile: TuningProfile?) {
+    static func save(_ profile: TuningProfile?, for key: String?) {
+        guard let key else { return }
         if let profile, let data = try? JSONEncoder().encode(profile) {
-            UserDefaults.standard.set(data, forKey: key)
+            UserDefaults.standard.set(data, forKey: prefix + key)
         } else {
-            UserDefaults.standard.removeObject(forKey: key)
+            UserDefaults.standard.removeObject(forKey: prefix + key)
         }
     }
 
-    static var isEnabled: Bool { load()?.enabled == true }
+    static func isEnabled(for key: String?) -> Bool { load(for: key)?.enabled == true }
 }
 
 enum HearingTestModeStore {

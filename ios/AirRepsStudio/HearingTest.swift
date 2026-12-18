@@ -163,7 +163,7 @@ final class HearingTest: ObservableObject {
 
     init(backend: StudioBackend, adjust: Bool = false) {
         self.backend = backend
-        previousProfile = PersonalTuningStore.load()
+        previousProfile = PersonalTuningStore.load(for: backend.tuningKey)
         if adjust, previousProfile != nil {
             result = previousProfile
             phase = .result
@@ -232,7 +232,7 @@ final class HearingTest: ObservableObject {
         }
         if result != previousProfile {
             result = previousProfile
-            PersonalTuningStore.save(previousProfile)
+            PersonalTuningStore.save(previousProfile, for: backend.tuningKey)
             Task { await reapply() }
         }
     }
@@ -240,7 +240,7 @@ final class HearingTest: ObservableObject {
     /// Remove the compensation altogether.
     func remove() {
         result = nil
-        PersonalTuningStore.save(nil)
+        PersonalTuningStore.save(nil, for: backend.tuningKey)
         Task { await reapply() }
     }
 
@@ -261,7 +261,7 @@ final class HearingTest: ObservableObject {
         }
         if phase == .running, result != previousProfile {
             result = previousProfile
-            PersonalTuningStore.save(previousProfile)
+            PersonalTuningStore.save(previousProfile, for: backend.tuningKey)
             Task { await reapply() }
         }
     }
@@ -274,13 +274,13 @@ final class HearingTest: ObservableObject {
 
     private func persistAndApply() {
         guard let result else { return }
-        PersonalTuningStore.save(result)
+        PersonalTuningStore.save(result, for: backend.tuningKey)
         Task { await reapply() }
     }
 
     /// The stored curve without the tuning, or with it when a profile is switched on.
     private func reapply() async {
-        let profile = PersonalTuningStore.load()
+        let profile = PersonalTuningStore.load(for: backend.tuningKey)
         let base = currentBase
         guard base.count == HearingProfile.bandFrequencies.count else { return }
         let curve = profile?.enabled == true ? profile?.applied(to: base) ?? base : base
@@ -422,7 +422,7 @@ final class HearingTest: ObservableObject {
 
     /// The test is over: the user's own EQ plays again, now with the new tuning on top.
     private func finish(_ profile: TuningProfile) async {
-        PersonalTuningStore.save(profile)
+        PersonalTuningStore.save(profile, for: backend.tuningKey)
         result = profile  // still suspended: nothing is sent yet
         await restoreSurroundings()
         stopToneAfterRestore()

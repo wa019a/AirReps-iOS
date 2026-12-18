@@ -272,12 +272,12 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
     /// Personal Tuning rides on the live curve, so after a reconnect it goes out again on top of the curve the
     /// bridge has stored. A short pause lets the connection settle before the first live command.
     private func resendTuning() async {
-        guard PersonalTuningStore.isEnabled,
+        guard PersonalTuningStore.isEnabled(for: tuningKey),
               let base = snapshot?.eqEditor?.bands.map(\.gain),
               base.count == HearingProfile.bandFrequencies.count else { return }
         try? await Task.sleep(for: .milliseconds(800))
         guard snapshot?.connected == true else { return }
-        let curve = PersonalTuningStore.load()?.applied(to: base) ?? base
+        let curve = PersonalTuningStore.load(for: tuningKey)?.applied(to: base) ?? base
         await setEqPreview(curve)
     }
 
@@ -467,5 +467,12 @@ final class StudioBackend: NSObject, ObservableObject, WKScriptMessageHandler {
 
     func dismissToast(_ id: Int) async {
         do { try await call("dismissToast", [id]) } catch { lastError = error.localizedDescription }
+    }
+}
+
+extension StudioBackend {
+    /// Personal Tuning storage key for the connected pair (both bud serials); nil before a device reports them.
+    var tuningKey: String? {
+        PersonalTuningStore.deviceKey(serialLeft: snapshot?.identity?.serialLeft, serialRight: snapshot?.identity?.serialRight)
     }
 }
