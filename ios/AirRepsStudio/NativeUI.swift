@@ -314,62 +314,70 @@ private struct BatteryOverview: View {
     private static let caseToBudsWidthRatio: CGFloat = 278.0 / 160.0
     private static let budsWidth: CGFloat = 104
     private static let caseWidth: CGFloat = budsWidth * caseToBudsWidthRatio
-    /// One artwork height for buds and case, so both rings sit on the same line.
-    private static let artHeight: CGFloat = 130
-    /// Artwork, gap, ring, gap and label: every column is exactly this tall, so both rings sit at the same y.
-    private static let columnHeight: CGFloat = artHeight + 10 + 42 + 4 + 22
+    /// Measured from the reference screenshot (points on a 375 pt screen): the buds sit at a quarter of the width and
+    /// the case at 70 %; the buds are centred on the case's midline; both rings share one line.
+    private static let budsScreenFraction: CGFloat = 0.25
+    private static let caseScreenFraction: CGFloat = 0.70
+    private static let caseCenterY: CGFloat = 62.5
+    private static let ringTopY: CGFloat = 108
+    private static let blockHeight: CGFloat = 176
 
     var body: some View {
         let art = DeviceArtwork.forModel(snapshot.modelName)
-        HStack(alignment: .top, spacing: 62) {
-            VStack(spacing: 10) {
-                Group {
-                    if let art {
-                        Image(art.bud)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: Self.budsWidth, height: 82)
-                    } else if snapshot.battery?.hasLR == true {
-                        HStack(spacing: 2) {
-                            Image(systemName: "airpods.pro")
-                                .font(.system(size: 30, weight: .light))
-                            Image(systemName: "airpods.pro")
-                                .font(.system(size: 30, weight: .light))
-                        }
-                        .foregroundStyle(.white)
-                    } else {
-                        Image(systemName: "headphones")
-                            .font(.system(size: 36, weight: .light))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .frame(width: Self.budsWidth, height: Self.artHeight)
-                BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
-            }
-            .frame(width: Self.budsWidth, height: Self.columnHeight, alignment: .top)
-            if let caseName = art?.caseImage {
-                VStack(spacing: 10) {
-                    Image(caseName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: Self.caseWidth, height: 125)
-                        .frame(height: Self.artHeight)
-                    BatteryRing(level: caseLevel, title: "Case")
-                }
-                .frame(width: Self.caseWidth, height: Self.columnHeight, alignment: .top)
-            } else if art == nil, caseLevel != nil || snapshot.battery?.hasLR == true {
-                VStack(spacing: 10) {
-                    Image(systemName: "earbuds.case")
-                        .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(.white)
-                        .frame(width: Self.budsWidth, height: Self.artHeight)
-                    BatteryRing(level: caseLevel, title: "Case")
-                }
-                .frame(width: Self.budsWidth, height: Self.columnHeight, alignment: .top)
+        let hasCase = art?.caseImage != nil || (art == nil && (caseLevel != nil || snapshot.battery?.hasLR == true))
+        GeometryReader { geo in
+            let originX = geo.frame(in: .global).minX
+            let screenWidth = UIScreen.main.bounds.width
+            // Screen x converted into this block's coordinates.
+            let budsX = hasCase ? Self.budsScreenFraction * screenWidth - originX : geo.size.width / 2
+            let caseX = Self.caseScreenFraction * screenWidth - originX
+
+            budsArt(art)
+                .position(x: budsX, y: Self.caseCenterY)
+            BatteryRing(level: budLevel, title: art?.isHeadset == true ? "Headset" : "Earbuds")
+                .position(x: budsX, y: Self.ringTopY + 34)
+            if hasCase {
+                caseArt(art)
+                    .position(x: caseX, y: Self.caseCenterY)
+                BatteryRing(level: caseLevel, title: "Case")
+                    .position(x: caseX, y: Self.ringTopY + 34)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(height: Self.blockHeight)
         .padding(.top, 18)
+    }
+
+    @ViewBuilder private func budsArt(_ art: DeviceArtwork.Set?) -> some View {
+        if let art {
+            Image(art.bud)
+                .resizable()
+                .scaledToFit()
+                .frame(width: Self.budsWidth, height: 82)
+        } else if snapshot.battery?.hasLR == true {
+            HStack(spacing: 2) {
+                Image(systemName: "airpods.pro").font(.system(size: 30, weight: .light))
+                Image(systemName: "airpods.pro").font(.system(size: 30, weight: .light))
+            }
+            .foregroundStyle(.white)
+        } else {
+            Image(systemName: "headphones")
+                .font(.system(size: 36, weight: .light))
+                .foregroundStyle(.white)
+        }
+    }
+
+    @ViewBuilder private func caseArt(_ art: DeviceArtwork.Set?) -> some View {
+        if let caseName = art?.caseImage {
+            Image(caseName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: Self.caseWidth, height: 125)
+        } else {
+            Image(systemName: "earbuds.case")
+                .font(.system(size: 40, weight: .light))
+                .foregroundStyle(.white)
+                .frame(width: Self.budsWidth, height: 82)
+        }
     }
 
     private var budLevel: (percent: Int, charging: Bool)? {
