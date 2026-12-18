@@ -452,6 +452,18 @@ private struct NoiseControlSection: View {
 
     @Namespace private var selectionSpace
 
+    /// "Transparency" stays whole when it fits its column; only then does it break at the hyphen.
+    @ViewBuilder private func modeLabel(_ mode: Mode) -> some View {
+        if mode.id == "transparency", language.t("Transparency") == "Transparency" {
+            ViewThatFits(in: .horizontal) {
+                Text("Transparency").lineLimit(1).fixedSize()
+                Text("Trans-\nparency")
+            }
+        } else {
+            Text(language.t(mode.label))
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading("Listening Mode")
@@ -496,8 +508,7 @@ private struct NoiseControlSection: View {
 
                 HStack(alignment: .top, spacing: 2) {
                     ForEach(modes) { mode in
-                        Text(mode.id == "transparency" && language.t("Transparency") == "Transparency"
-                             ? "Trans-\nparency" : language.t(mode.label))
+                        modeLabel(mode)
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
